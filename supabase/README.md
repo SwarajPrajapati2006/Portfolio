@@ -10,6 +10,8 @@ The existing Supabase project already has the fields in `projects-resume.sql`. T
 
 ## Deployment
 
+Use a signed commit on `main` for production. If Vercel blocks a deployment before the build starts, check the signature on the latest GitHub commit. After deploying, open `/admin` to confirm the sign-in form loads.
+
 The current Supabase project already has its tables, owner policies and public `portfolio-media` bucket. Its 13 original skills and seven certificates have been imported. Leave the setup script alone for this project.
 
 For Vercel, copy the three values from the local, ignored `.env.local` into the project's environment settings before building and deploying.
