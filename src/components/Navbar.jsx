@@ -1,101 +1,32 @@
-import React, { useState, useEffect } from 'react';
-import { Link } from 'react-router-dom';
-import { motion } from 'framer-motion';
-import { Menu, X, Sun, Moon } from 'lucide-react';
-import Logo from './Logo';
+import React, { useState } from 'react';
+import { Link, useLocation } from 'react-router-dom';
+import { usePortfolio } from '../portfolio';
 
-export default function Navbar({ toggleTheme, currentTheme }) {
-    const [scrolled, setScrolled] = useState(false);
-    const [mobileOpen, setMobileOpen] = useState(false);
-
-    useEffect(() => {
-        const handleScroll = () => setScrolled(window.scrollY > 50);
-        window.addEventListener('scroll', handleScroll);
-        return () => window.removeEventListener('scroll', handleScroll);
-    }, []);
-
-    const navLinks = [
-        { name: 'Home', to: '/' },
-        { name: 'About', to: '/about' },
-        { name: 'Skills', to: '/skills' },
-        { name: 'Projects', to: '/projects' },
-        { name: 'Certificates', to: '/certificates' },
-        { name: 'Contact', to: '/contact' },
-    ];
-
+export default function Navbar() {
+    const [open, setOpen] = useState(false);
+    const { resumeUrl } = usePortfolio();
+    const { pathname } = useLocation();
+    const home = pathname === '/';
+    const item = (id, label) => home
+        ? <a href={'#' + id}>{label}</a>
+        : <Link to={'/' + id} aria-current={pathname === '/' + id ? 'page' : undefined}>{label}</Link>;
     return (
-        <nav className={`navbar ${scrolled ? 'scrolled' : ''}`}>
-            <div className="nav-container">
-                <motion.div
-                    initial={{ opacity: 0, x: -20 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    transition={{ duration: 0.5 }}
-                    className="nav-logo"
-                    whileHover={{ scale: 1.05 }}
-                >
-                    <Logo width={45} height={45} theme={currentTheme} />
-                </motion.div>
-
-                {/* Desktop Nav */}
-                <div className="nav-links desktop">
-                    {navLinks.map((link) => (
-                        <Link key={link.name} to={link.to} className="nav-link">
-                            {link.name}
-                            <span className="nav-link-underline" />
-                        </Link>
-                    ))}
-                    <button
-                        onClick={toggleTheme}
-                        className="menu-btn"
-                        style={{ marginLeft: '1rem' }}
-                        aria-label="Toggle Theme"
-                    >
-                        {currentTheme === 'dark' ? <Sun size={24} /> : <Moon size={24} />}
-                    </button>
-                </div>
-
-                {/* Mobile Toggle */}
-                <div className="mobile-toggle">
-                    <div style={{ display: 'flex', gap: '1rem', alignItems: 'center' }}>
-                        <button
-                            onClick={toggleTheme}
-                            className="menu-btn"
-                            aria-label={currentTheme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
-                        >
-                            {currentTheme === 'dark' ? <Sun size={24} /> : <Moon size={24} />}
-                        </button>
-                        <button
-                            className="menu-btn"
-                            onClick={() => setMobileOpen(!mobileOpen)}
-                            aria-label={mobileOpen ? 'Close menu' : 'Open menu'}
-                        >
-                            {mobileOpen ? <X size={28} /> : <Menu size={28} />}
-                        </button>
-                    </div>
-                </div>
-
-                {/* Mobile Menu */}
-                {mobileOpen && (
-                    <motion.div
-                        initial={{ opacity: 0, y: -20 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        className="mobile-menu"
-                    >
-                        <div className="mobile-links">
-                            {navLinks.map((link) => (
-                                <Link
-                                    key={link.name}
-                                    to={link.to}
-                                    className="mobile-nav-link"
-                                    onClick={() => setMobileOpen(false)}
-                                >
-                                    {link.name}
-                                </Link>
-                            ))}
-                        </div>
-                    </motion.div>
-                )}
-            </div>
-        </nav>
+        <header className={'mast ' + (home ? 'over-photo' : '')} onKeyDown={e => e.key === 'Escape' && setOpen(false)}>
+            <Link to="/" className="signature" aria-label="Swaraj Prajapati home" onClick={() => setOpen(false)}>
+                <svg viewBox="0 0 512 512" fill="currentColor" aria-hidden="true">
+                    <path d="M299 49C264 72 191 42 129 100C97 130 84 184 130 223C160 248 236 292 270 317C297 337 291 367 260 388C307 372 325 343 320 303C312 259 270 235 225 203C186 176 145 149 158 110C173 61 260 62 271 113C278 91 288 67 299 49Z" />
+                    <path d="M229 119C287 119 346 116 375 116C444 116 488 150 478 215C467 277 409 311 319 309L318 301C369 298 395 253 405 214C418 154 393 122 337 127C325 153 312 204 298 246L246 207C256 160 285 126 228 122Z" />
+                    <path d="M220 295L270 329L244 415C237 443 241 454 272 459L271 462H129L130 459C166 455 175 445 184 413C106 430 39 407 33 354C28 308 83 269 140 262C52 309 88 406 189 400Z" />
+                </svg>
+            </Link>
+            <span className="edition">Portfolio &nbsp;©{new Date().getFullYear()}</span>
+            <button className="menu" aria-controls="navigation" aria-expanded={open}
+                onClick={() => setOpen(!open)}>{open ? 'Close −' : 'Menu +'}</button>
+            <nav id="navigation" className={open ? 'open' : ''} onClick={() => setOpen(false)}>
+                <div>{item('projects', 'Work')}{item('skills', 'Skills')}</div>
+                <div>{item('certificates', 'Certificates')}{item('about', 'About')}</div>
+                <div>{item('contact', 'Contact')}{resumeUrl && <a href={resumeUrl} target="_blank" rel="noreferrer">Resume ↗</a>}</div>
+            </nav>
+        </header>
     );
 }

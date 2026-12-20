@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
 
 const routeTitles = {
+    '/admin': 'Portfolio admin | Swaraj Prajapati',
     '/': 'Swaraj Prajapati | Full Stack Developer',
     '/about': 'About | Swaraj Prajapati',
     '/skills': 'Skills & Expertise | Swaraj Prajapati',

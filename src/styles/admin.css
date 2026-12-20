@@ -1,0 +1,58 @@
+.admin, .admin-loading {
+    min-height:100svh; padding:clamp(20px,4vw,64px);
+    background:radial-gradient(ellipse at 10% 0%,#103331,transparent 52%),#071514;
+    color:var(--cream); font:15px/1.5 Arial,sans-serif;
+}
+.admin header, .admin-row, .admin-actions, .admin-tabs {
+    display:flex; align-items:center; gap:16px;
+}
+.admin header { justify-content:space-between }
+.admin button, .admin a {
+    display:inline-flex; gap:7px; align-items:center; justify-content:center;
+    font:14px Arial,sans-serif; text-transform:none; min-height:42px;
+}
+.admin button:disabled { opacity:.55; cursor:wait }
+.admin .primary { padding:12px 22px; border-radius:5px; background:var(--cream); color:#092523; font-weight:bold }
+.admin h1 { font:clamp(44px,6vw,85px)/1.08 var(--serif); white-space:normal; margin:14px 0 32px }
+.admin h2 { font:36px/1 var(--serif); margin:22px 0 32px; text-align:left }
+.admin small { font:12px monospace; letter-spacing:.1em }
+.admin p { color:#c4cfc9; font-size:14px; margin:8px 0 }
+.admin [role=alert] { color:#ffb5a5; padding:10px 0 }
+.admin [role=status] { color:#a5e6bb }
+.admin fieldset { border:none; min-width:0 }
+.admin form { text-transform:none }
+.admin label { font:14px Arial; text-transform:none; margin:18px 0 8px; color:#e2dfd1 }
+.admin input,.admin textarea,.admin select {
+    color:#fff; background:#0003; border:1px solid #ffffff35; border-radius:5px;
+    padding:12px; margin:8px 0 0; font-size:16px;
+}
+.admin select { display:block; width:100%; color-scheme:dark; background:#061615 }
+.admin label.check { display:flex; align-items:center; gap:10px; cursor:pointer }
+.admin .check input { margin:0; width:18px; height:18px; accent-color:var(--cream) }
+.project-links { padding:15px 0; margin:20px 0; border-block:1px solid var(--rule) }
+.project-links summary { cursor:pointer; color:var(--cream) }
+.resume-panel { max-width:640px }
+.resume-panel form { padding-top:8px; border-top:1px solid var(--rule) }
+.resume-panel button:disabled { cursor:default }
+.admin input::file-selector-button { background:#29504e; color:#fff; border:none; border-radius:4px; padding:8px; margin-right:12px }
+.login-panel,.editor { width:min(100%,580px); margin:30px auto; padding:clamp(18px,3vw,42px); background:#081d1c; border:1px solid #ffebc12a; border-radius:12px }
+.login-panel { width:min(100%,440px); margin:8vh auto 0 }
+.login-panel h1 { font-size:52px }
+.login-panel img { margin:0 0 20px }
+.login-panel button { width:100%; margin-top:22px }
+.dashboard { max-width:930px; margin:6vh auto }
+.admin-tabs { border-bottom:1px solid var(--rule); flex-wrap:wrap; gap:clamp(12px,3vw,36px); margin-bottom:24px }
+.admin-tabs button { color:#b4c0bb; padding-bottom:12px; border-bottom:2px solid transparent }
+.admin-tabs [aria-pressed=true] { color:var(--cream); border-color:currentColor }
+.admin-actions { margin:24px 0; flex-wrap:wrap }
+.admin-row { padding:16px 0; border-bottom:1px solid var(--rule); overflow-wrap:anywhere }
+.admin-row img { width:70px; height:58px; object-fit:contain; border-radius:4px }
+.admin-row button:first-of-type { margin-left:auto }
+.admin-row button { flex:none; padding:4px }
+.admin-row p { margin:0 }
+.admin-preview { max-height:230px; margin:16px auto; object-fit:contain }
+@media(max-width:500px) {
+    .admin-row { gap:9px }
+    .admin-row img { width:42px }
+    .admin-tabs button { font-size:13px }
+}

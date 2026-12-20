@@ -1,0 +1,43 @@
+body:has(.signature-intro) { overflow: hidden }
+
+/* Let the portrait and fonts load behind the signature, then start the hero. */
+.site[inert] :is(.over-photo, #hero *), .site[inert] #hero::after { animation-play-state: paused }
+
+.signature-intro {
+    position: fixed;
+    inset: 0;
+    z-index: 20;
+    display: grid;
+    place-items: center;
+    width: 100%;
+    height: 100%;
+    background: radial-gradient(ellipse at center, #0d2927 0%, #061513 50%, #030a09 100%);
+    color: var(--cream);
+    animation: open-portfolio .65s cubic-bezier(.65,0,.25,1) forwards;
+}
+.signature-intro:hover { opacity: 1 }
+.signature-intro:focus-visible { outline-offset: -5px }
+.signature-intro svg { width: min(67vw, 110vh, 1000px); overflow: visible }
+.signature-intro path {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    animation: sign-name linear both;
+}
+.signature-intro span {
+    position: absolute;
+    bottom: max(30px, env(safe-area-inset-bottom));
+    font: var(--micro) 'Courier New', monospace;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    opacity: .7;
+}
+@keyframes sign-name {
+    from { visibility: hidden; stroke-dashoffset: 1 }
+    to { visibility: visible; stroke-dashoffset: 0 }
+}
+@keyframes open-portfolio {
+    to { opacity: 0; transform: scale(1.05) }
+}
+@media (max-width: 740px) {
+    .signature-intro svg { width: 91vw }
+}

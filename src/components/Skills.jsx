@@ -1,68 +1,45 @@
-import React from 'react';
-import { motion } from 'framer-motion';
-
-const skills = [
-    { name: 'JavaScript', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/javascript/javascript-original.svg', percent: 80 },
-    { name: 'ReactJS', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/react/react-original.svg', percent: 75 },
-    { name: 'Node.js', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/nodejs/nodejs-original.svg', percent: 82 },
-    { name: 'Express', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/express/express-original.svg', percent: 78 },
-    { name: 'Tailwind CSS', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/tailwindcss/tailwindcss-original.svg', percent: 92 },
-    { name: 'C Language', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/c/c-original.svg', percent: 85 },
-    { name: 'C++ Language', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/cplusplus/cplusplus-original.svg', percent: 82 },
-    { name: 'Python', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/python/python-original.svg', percent: 90 },
-    { name: 'Figma UI/UX', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/figma/figma-original.svg', percent: 99 },
-    { name: 'Postman', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/postman/postman-original.svg', percent: 99 },
-    { name: 'MongoDB', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/mongodb/mongodb-original.svg', percent: 88 },
-    { name: 'HTML', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/html5/html5-original.svg', percent: 100 },
-    { name: 'CSS', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/css3/css3-original.svg', percent: 95 },
-];
+import React, { useState } from 'react';
+import { usePortfolio, mediaUrl } from '../portfolio';
+import { motion, AnimatePresence } from 'framer-motion';
 
 export default function Skills() {
-    return (
-        <section id="skills" className="section-container">
-            <motion.h2
-                initial={{ opacity: 0, x: -50 }}
-                whileInView={{ opacity: 1, x: 0 }}
-                viewport={{ once: true }}
-                className="section-title"
-                style={{ fontFamily: 'var(--font-display)' }}
-            >
-                Technical <span style={{ fontFamily: 'var(--font-accent)', fontStyle: 'italic', color: 'var(--accent-teal)' }}>Arsenal</span>
-            </motion.h2>
-
-            <div className="skills-grid">
-                {skills.map((skill, index) => (
-                    <motion.div
-                        key={skill.name}
-                        initial={{ opacity: 0, y: 20 }}
-                        whileInView={{ opacity: 1, y: 0 }}
-                        viewport={{ once: true }}
-                        transition={{ delay: index * 0.1 }}
-                        className="glass-card skill-card"
-                        whileHover={{ scale: 1.05, y: -5 }}
-                    >
-                        <div className="skill-icon">
-                            <img src={skill.icon} alt={skill.name} loading="lazy" decoding="async" width="48" height="48" />
-                        </div>
-                        <h3 className="skill-name" style={{ fontFamily: 'var(--font-main)', fontWeight: 500 }}>{skill.name}</h3>
-                        <div className="skill-progress-container">
-                            <div className="skill-percent-text">{skill.percent}%</div>
-                            <div className="skill-progress-bar-bg">
-                                <motion.div
-                                    className="skill-progress-bar-fill"
-                                    initial={{ width: 0 }}
-                                    whileInView={{ width: `${skill.percent}%` }}
-                                    viewport={{ once: true }}
-                                    transition={{ delay: index * 0.1 + 0.3, duration: 1, ease: "easeOut" }}
-                                    style={{
-                                        background: `linear-gradient(90deg, var(--accent-purple), var(--accent-teal))`
-                                    }}
-                                />
-                            </div>
-                        </div>
-                    </motion.div>
-                ))}
+    const { skills, projects } = usePortfolio();
+    const [selected, setActive] = useState(0);
+    if (!skills.length) return <section className="chapter" id="skills"><h2>Technical <i>S</i>kills</h2>
+        <p className="empty-list">No skills published yet.</p></section>;
+    const active = Math.min(selected, skills.length - 1);
+    const middle = Math.ceil(skills.length / 2);
+    const skill = skills[active];
+    function list(start, end) {
+        return <div className="skill-list">
+            {skills.slice(start,end).map((s,i) =>
+                <button key={s.name} aria-pressed={active===start+i}
+                    onPointerEnter={e => e.pointerType==='mouse' && setActive(start+i)}
+                    onFocus={() => setActive(start+i)} onClick={() => setActive(start+i)}>
+                    <span>{String(start+i+1).padStart(2,'0')}.</span> {s.name}
+                </button>
+            )}
+        </div>;
+    }
+    return <section className="chapter" id="skills">
+        <h2>Technical <i>S</i>kills</h2>
+        <div className="skills-stage">
+            {list(0,middle)}
+            <div className="showcase">
+                <div className="stack">
+                    <AnimatePresence initial={false}>
+                        {projects.length > 0 && [-1,1,0].map(offset => <motion.img key={active+'-'+offset} alt=""
+                            className={'layer layer'+offset} loading="lazy"
+                            src={mediaUrl(projects[(active+offset+projects.length)%projects.length].image)}
+                            initial={{clipPath:'inset(100% 0 0 0)'}} animate={{clipPath:'inset(0% 0 0 0)'}}
+                            exit={{clipPath:'inset(0 0 100% 0)'}} transition={{duration:.5,ease:[.22,.7,.2,1]}} />)}
+                    </AnimatePresence>
+                    <div className="skill-logo">{mediaUrl(skill.icon) &&
+                        <img src={mediaUrl(skill.icon)} alt="" onError={e => e.target.style.display='none'} key={skill.icon}/>}</div>
+                </div>
+                <p aria-live="polite">{skill.name} &nbsp; / &nbsp; {skill.percent}%</p>
             </div>
-        </section>
-    );
+            {list(middle,skills.length)}
+        </div>
+    </section>;
 }

@@ -1,132 +1,98 @@
-import React, { Suspense, useState, useEffect, lazy } from 'react';
-import { Routes, Route, useLocation } from 'react-router-dom';
-import { motion, AnimatePresence } from 'framer-motion';
-import { HelmetProvider } from 'react-helmet-async';
-import useScrollBlur from './hooks/useScrollBlur';
+import React, { useEffect, useState } from 'react';
+import { Routes, Route, useLocation, useNavigate } from 'react-router-dom';
+import { useLenis } from 'lenis/react';
+import { MotionConfig } from 'framer-motion';
 import usePageTitle from './hooks/usePageTitle';
-import ScrollToTop from './components/ScrollToTop';
-import LoadingScreen from './components/LoadingScreen';
-import Background from './components/Background';
 import Navbar from './components/Navbar';
-import CustomCursor from './components/CustomCursor';
+import SignatureIntro from './components/SignatureIntro';
 import Footer from './components/Footer';
-import SEO from './components/SEO';
-// Trigger deployment with verified email
-const Home = lazy(() => import('./components/Home'));
-const About = lazy(() => import('./components/About'));
-const Skills = lazy(() => import('./components/Skills'));
-const Projects = lazy(() => import('./components/Projects'));
-const Certificate = lazy(() => import('./components/Certificate'));
-const Contact = lazy(() => import('./components/Contact'));
+import Hero from './components/Hero';
+import About from './components/About';
+import Skills from './components/Skills';
+import Projects from './components/Projects';
+import Certificate from './components/Certificate';
+import Contact from './components/Contact';
+import '@fontsource/instrument-serif/latin-400.css';
+import '@fontsource/instrument-serif/latin-400-italic.css';
 
-function App() {
-    const [isLoading, setIsLoading] = React.useState(true);
-    const [loadingProgress, setLoadingProgress] = useState(0);
-    const [theme, setTheme] = useState('dark');
-    const location = useLocation();
+const pages = { about: About, skills: Skills, projects: Projects, certificates: Certificate, contact: Contact };
+const Admin = React.lazy(() => import('./components/Admin'));
 
-    // Initialize page title updater
+export default function App() {
+    const { pathname, hash } = useLocation();
+    const navigate = useNavigate();
+    const lenis = useLenis();
+    const atStart = pathname === '/' && (!hash || hash === '#top');
+    const [intro, setIntro] = useState(() => atStart &&
+        !window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    const [light, setLight] = useState(false);
     usePageTitle();
+    useEffect(() => {
+        if (!atStart) setIntro(false);
+    }, [atStart]);
+    useEffect(() => {
+        if (!intro || !lenis) return;
+        lenis.stop();
+        return () => lenis.start();
+    }, [intro, lenis]);
 
     useEffect(() => {
-        document.documentElement.setAttribute('data-theme', theme);
-    }, [theme]);
+        if (!lenis) return;
+        lenis.reset();
+        lenis.resize();
+        const target = document.getElementById(window.location.hash.slice(1));
+        lenis.scrollTo(target || 0, { immediate: true, force: true });
+    }, [pathname, lenis]);
 
-    useEffect(() => {
-        if (isLoading) {
-            const interval = setInterval(() => {
-                setLoadingProgress(prev => {
-                    const next = prev + Math.floor(Math.random() * 5) + 2;
-                    if (next >= 100) {
-                        clearInterval(interval);
-                        return 100;
-                    }
-                    return next;
-                });
-            }, 10);
-            return () => clearInterval(interval);
-        }
-    }, [isLoading]);
+    function scrollToSection(event) {
+        if (!lenis || event.defaultPrevented || event.button !== 0 ||
+            event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        const link = event.target.closest('a[href^="#"]');
+        if (!link) return;
+        const section = document.getElementById(link.hash.slice(1));
+        if (!section) return;
 
-    useEffect(() => {
-        const handleMouseMove = (e) => {
-            document.documentElement.style.setProperty('--mouse-x', `${e.clientX}px`);
-            document.documentElement.style.setProperty('--mouse-y', `${e.clientY}px`);
-        };
-        window.addEventListener('mousemove', handleMouseMove);
-        return () => window.removeEventListener('mousemove', handleMouseMove);
-    }, []);
+        event.preventDefault();
+        if (hash !== link.hash) navigate(link.hash, { preventScrollReset: true });
+        section.tabIndex = -1;
+        section.focus({ preventScroll: true });
+        lenis.scrollTo(section, {
+            duration: 1.15,
+            easing: t => 1 - (1 - t) ** 4,
+        });
+    }
 
-    const toggleTheme = () => {
-        const newTheme = theme === 'dark' ? 'light' : 'dark';
-        setTheme(newTheme);
-        document.documentElement.setAttribute('data-theme', newTheme);
-    };
-
-    // Initialize scroll blur animation
-    useScrollBlur();
+    if (pathname.replace(/\/$/, '') === '/admin') {
+        return <React.Suspense fallback={<p className="admin-loading">Opening admin…</p>}>
+            <Admin />
+        </React.Suspense>;
+    }
 
     return (
-        <HelmetProvider>
-        <ScrollToTop />
-        <SEO title="Swaraj Prajapati | Full Stack Developer" description="Swaraj Prajapati is a Full Stack Developer skilled in React, Node.js, and modern web technologies. Explore my projects, skills, and achievements." />
-        <div className="app-container" data-theme={theme}>
-            <div className="spotlight" />
-            <div className="premium-noise" />
-            <div className="interface-grid" />
-            <CustomCursor />
-            {isLoading && (
-                <LoadingScreen
-                    progress={loadingProgress}
-                    theme={theme}
-                    onComplete={() => setTimeout(() => setIsLoading(false), 50)}
-                />
-            )}
-
-            <Suspense fallback={null}>
-                <Background theme={theme} />
-            </Suspense>
-
-            <motion.div
-                initial={{ opacity: 0 }}
-                animate={{ opacity: isLoading ? 0 : 1 }}
-                transition={{ duration: 1 }}
-                className="main-wrapper"
-            >
-                <Navbar toggleTheme={toggleTheme} currentTheme={theme} />
-                <main className="main-content">
-                    <Suspense fallback={
-                        <div className="loading-placeholder" style={{
-                            minHeight: '60vh',
-                            display: 'flex',
-                            alignItems: 'center',
-                            justifyContent: 'center'
-                        }}>
-                            <div className="loader-ring" style={{
-                                width: '40px',
-                                height: '40px',
-                                border: '3px solid rgba(255,255,255,0.1)',
-                                borderTopColor: 'var(--accent-purple)',
-                                borderRadius: '50%',
-                                animation: 'spin 1s linear infinite'
-                            }} />
-                        </div>
-                    }>
-                        <Routes location={location} key={location.pathname}>
-                            <Route path="/" element={<Home />} />
-                            <Route path="/about" element={<About />} />
-                            <Route path="/skills" element={<Skills />} />
-                            <Route path="/projects" element={<Projects />} />
-                            <Route path="/certificates" element={<Certificate />} />
-                            <Route path="/contact" element={<Contact />} />
-                        </Routes>
-                    </Suspense>
+        <MotionConfig reducedMotion="user">
+            {intro && <SignatureIntro onFinish={() => setIntro(false)} />}
+            <div className={light ? 'site light' : 'site'} id="top" inert={intro ? '' : undefined}
+                onClick={scrollToSection}>
+                <Navbar />
+                <main>
+                    <Routes>
+                        <Route path="/" element={<>
+                            <Hero />
+                            <div className="chapters">
+                                <About />
+                                <Skills />
+                                <Certificate />
+                                <Projects />
+                                <Contact />
+                            </div>
+                        </>} />
+                        {Object.entries(pages).map(([path, Page]) =>
+                            <Route key={path} path={'/' + path} element={<div className="standalone"><Page /></div>} />
+                        )}
+                    </Routes>
                 </main>
-                <Footer />
-            </motion.div>
-        </div>
-        </HelmetProvider>
+                <Footer light={light} toggle={() => setLight(!light)} />
+            </div>
+        </MotionConfig>
     );
 }
-
-export default App;

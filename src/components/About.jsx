@@ -1,48 +1,21 @@
 import React from 'react';
 import { motion } from 'framer-motion';
+import { usePortfolio, mediaUrl, portraits } from '../portfolio';
 
-const About = () => {
-    return (
-        <section className="section-container" id="about">
-            <motion.h2
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.5 }}
-                className="section-title"
-                style={{ fontFamily: 'var(--font-display)' }}
-            >
-                About <span style={{ fontFamily: 'var(--font-accent)', fontStyle: 'italic', fontWeight: 400 }}>Me</span>
-            </motion.h2>
-
-            <div className="about-content glass-card premium-section-panel">
-                <motion.div
-                    initial={{ opacity: 0, y: 20 }}
-                    whileInView={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.6, delay: 0.2 }}
-                >
-                    <div className="about-eyebrow">Developer profile</div>
-                    <p className="about-text">
-                        My name is <strong>Swaraj Prajapati</strong>, a motivated Software Developer passionate about solving real-world problems. I focus on writing clean, efficient code and continuously learning new technologies to build meaningful applications.
-                    </p>
-
-                    <p className="about-highlight">
-                        Available for 30-40 hours per week, and project-based work.
-                    </p>
-
-                    <p className="about-text">
-                        I have hands-on experience with core programming concepts, debugging, and building applications. I enjoy breaking down complex problems and working both independently and in teams to deliver quality software.
-                    </p>
-
-                    <div className="about-signal-grid" aria-label="Developer strengths">
-                        <span>Clean architecture</span>
-                        <span>Frontend polish</span>
-                        <span>Backend logic</span>
-                        <span>Debugging depth</span>
-                    </div>
-                </motion.div>
-            </div>
-        </section>
-    );
-};
-
-export default About;
+export default function About() {
+    const { profile, resumeUrl } = usePortfolio();
+    return <section id="about" className="bio chapter">
+        <motion.figure initial={{clipPath:'inset(0 0 28% 0)'}} whileInView={{clipPath:'inset(0 0 0% 0)'}}
+            viewport={{once:true}} transition={{duration:1.15, ease:[.2,.7,.2,1]}}>
+            <img src={mediaUrl(profile.about_image) || portraits.about_image} alt="Swaraj Prajapati in profile" loading="lazy"/>
+        </motion.figure>
+        <motion.div initial={{opacity:0,y:30}} whileInView={{opacity:1,y:0}} viewport={{once:true}} transition={{duration:.8}}>
+            <h2 className="label">About me</h2>
+            <p className="lead">I’m Swaraj Prajapati, a computer science engineering student and full-stack developer based in Ahmedabad, India.</p>
+            <p>I build web applications with React, Node.js and MongoDB. I like working on both sides of the screen, from the way a Kanban card moves to the API that saves its new position.</p>
+            <p>My projects include tools for tracking orders, planning sprints and finding gaps between a résumé and a job description. I enjoy debugging with a team as much as building on my own.</p>
+            <p className="lead">Available for project work, 30–40 hours a week.</p>
+            {resumeUrl && <a className="action" href={resumeUrl} target="_blank" rel="noreferrer">View résumé ↗</a>}
+        </motion.div>
+    </section>;
+}
