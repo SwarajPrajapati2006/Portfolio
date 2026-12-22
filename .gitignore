@@ -7,7 +7,13 @@ build/
 
 # Environment files
 .env
-.env.local
+.env.*
+!.env.example
+public/gmail.txt
+*.p12
+*.pfx
+*.key
+*.pem
 
 # IDE files
 .vscode/
