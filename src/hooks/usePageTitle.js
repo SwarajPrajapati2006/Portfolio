@@ -15,9 +15,13 @@ export function usePageTitle() {
     const location = useLocation();
 
     useEffect(() => {
-        const pathname = location.pathname;
+        const pathname = location.pathname.replace(/\/$/, '') || '/';
         const newTitle = routeTitles[pathname] || routeTitles['/'];
         document.title = newTitle;
+        const canonical = 'https://swarajprajapati.me' + pathname;
+        document.querySelector('link[rel="canonical"]').href = canonical;
+        document.querySelector('meta[property="og:url"]').content = canonical;
+        document.querySelector('meta[property="og:title"]').content = newTitle;
     }, [location]);
 }
 
