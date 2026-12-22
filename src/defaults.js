@@ -1,10 +1,10 @@
-import workshopScreenshot from './assets/Screenshot 2026-01-18 145502.png';
-import certificate2Img from './assets/certificate2.png';
-import hackCruxImg from './assets/hackcrux-certificate.png';
-import artParkImg from './assets/ArtPark Partcipation Certificate.png';
-import certicate5Img from './assets/certicate5.png';
-import certificate6Img from './assets/certificate6.png';
-import certificate7Img from './assets/certificate7.png';
+import workshopScreenshot from './assets/Screenshot 2026-01-18 145502.png?portfolio';
+import certificate2Img from './assets/certificate2.png?portfolio';
+import hackCruxImg from './assets/hackcrux-certificate.png?portfolio';
+import artParkImg from './assets/ArtPark Partcipation Certificate.png?portfolio';
+import certicate5Img from './assets/certicate5.png?portfolio';
+import certificate6Img from './assets/certificate6.png?portfolio';
+import certificate7Img from './assets/certificate7.png?portfolio';
 
 
 export const certificates = [

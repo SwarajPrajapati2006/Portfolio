@@ -1,5 +1,5 @@
 import React, { useEffect, useRef } from 'react';
-import { motion, useSpring } from 'framer-motion';
+import { m, useSpring } from 'framer-motion';
 
 const follow = { stiffness: 95, damping: 20, mass: 1 };
 
@@ -60,12 +60,12 @@ export default function PortraitLens() {
     }, [x, y]);
 
     return (
-        <motion.div ref={frame} className="portrait-lens" aria-hidden="true" style={{ x, y }}>
+        <m.div ref={frame} className="portrait-lens" aria-hidden="true" style={{ x, y }}>
             {[0, 1, 2, 3].map(corner => (
                 <svg key={corner} viewBox="0 0 12 12" fill="none" stroke="currentColor">
                     <path d="M.5 12V4L4 .5H12" />
                 </svg>
             ))}
-        </motion.div>
+        </m.div>
     );
 }

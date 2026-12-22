@@ -3,11 +3,11 @@ import { usePortfolio, mediaUrl } from '../portfolio';
 import Viewer from './Viewer';
 import { FileText } from 'lucide-react';
 
-export function CertificateImage({cert, className}) {
+export function CertificateImage({cert, className, size = 'thumb'}) {
     if (cert.image.endsWith('.pdf')) {
         return <span className="pdf-mark"><FileText size={40}/> PDF · {cert.title}</span>;
     }
-    return <img className={className} loading="lazy" src={mediaUrl(cert.image)} alt={cert.title}/>;
+    return <img className={className} loading="lazy" decoding="async" src={mediaUrl(cert.image, size)} alt={cert.title}/>;
 }
 
 export default function Certificate() {
@@ -35,7 +35,7 @@ export default function Certificate() {
             {preview((active+1)%certificates.length)}
         </div>
         {opened && <Viewer title={opened.title} close={() => setOpened(null)}>
-            <CertificateImage className="credential" cert={opened}/>
+            <CertificateImage className="credential" size="original" cert={opened}/>
             <h3>{opened.title}</h3>
             <small>{opened.issuer} {opened.date}</small>
             <p>{opened.description}</p>

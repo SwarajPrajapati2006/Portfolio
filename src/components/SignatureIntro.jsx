@@ -1,8 +1,10 @@
 import React, { useEffect } from 'react';
+import { mediaUrl, usePortfolio } from '../portfolio';
+import { featuredOrder } from './work';
 import '../styles/intro.css';
 
 // Each continuous pen stroke has a start time and duration in seconds.
-const speed = 1.25;
+const speed = 1.65;
 const strokes = [
     // Swaraj
     [0.08, .48, 'M89 63 C135 19 75 8 30 35 C-29 72 122 87 95 129 C70 169 -25 151 6 121 C28 99 86 129 123 88'],
@@ -29,7 +31,20 @@ const strokes = [
     [3.42, .27, 'M135 191 C344 152 804 149 958 179', 2.6],
 ];
 
+function Filmstrip({ items, side }) {
+    const left = side === 'left';
+    return <span className={'intro-strip ' + side}>
+        {Array.from({ length: 6 }, (_, i) => {
+            const offset = (left ? -1 : 1) * (i + 1);
+            const project = items[(offset % items.length + items.length) % items.length];
+            return <img key={i} src={mediaUrl(project.image, 'thumb')} decoding="async" alt="" />;
+        })}
+    </span>;
+}
+
 export default function SignatureIntro({ onFinish }) {
+    const { projects } = usePortfolio();
+    const items = featuredOrder(projects);
     useEffect(() => {
         const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
         const skip = event => { if (event.key === 'Escape') onFinish(); };
@@ -43,11 +58,14 @@ export default function SignatureIntro({ onFinish }) {
 
     return (
         <button className="signature-intro" aria-label="Swaraj Prajapati — Skip intro" onClick={onFinish}
-            style={{ animationDelay: (strokes.at(-1)[0] + strokes.at(-1)[1]) / speed + .4 + 's' }}
             onAnimationEnd={event => {
                 if (event.target === event.currentTarget) onFinish();
             }}>
-            <svg viewBox="-24 -20 1030 292" aria-hidden="true" fill="none" stroke="currentColor"
+            {items.length > 1 && <>
+                <Filmstrip side="left" items={items} />
+                <Filmstrip side="right" items={items} />
+            </>}
+            <svg className="autograph" viewBox="-24 -20 1030 292" aria-hidden="true" fill="none" stroke="currentColor"
                 strokeLinecap="round" strokeLinejoin="round">
                 <g transform="rotate(-4 480 115) translate(40 0) skewX(-17)">
                     {strokes.map(([start, duration, d, width = 4.2]) =>
@@ -56,7 +74,13 @@ export default function SignatureIntro({ onFinish }) {
                     )}
                 </g>
             </svg>
-            <span>Skip intro ↗</span>
+            <span className="intro-count" aria-hidden="true">
+                {[0, 1].map(digit => <span key={digit}>{'0123456789'.split('').map(n => <span key={n}>{n}</span>)}</span>)}
+            </span>
+            <span className="intro-name" aria-hidden="true">
+                <span><i>S</i>waraj</span><span><i>P</i>rajapati</span>
+            </span>
+            <span className="skip-intro">Skip intro ↗</span>
         </button>
     );
 }

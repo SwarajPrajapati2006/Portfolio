@@ -1,13 +1,16 @@
 import React, { createContext, useContext, useEffect, useRef, useState } from 'react';
-import { createClient } from '@supabase/supabase-js';
+import { PostgrestClient } from '@supabase/postgrest-js';
 import { skills, certificates } from './defaults';
 import { starterProjects, projectImages } from './components/work';
 import aboutPhoto from './assets/profile-hero.webp';
+import { httpsLink } from './security';
 
 const url = import.meta.env.VITE_SUPABASE_URL;
 const key = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY;
-export const owner = import.meta.env.VITE_PORTFOLIO_OWNER_ID;
-export const db = url && key ? createClient(url, key, { auth: { detectSessionInUrl: false } }) : null;
+// All published tables allow anonymous reads. Auth and Storage load only in Admin.
+const db = url && key ? new PostgrestClient(url.replace(/\/$/, '') + '/rest/v1', {
+    headers: { apikey: key },
+}) : null;
 
 export const portraits = { hero_image: '/portrait.webp', about_image: aboutPhoto };
 export const originalResume = '/Resume.pdf';
@@ -20,15 +23,12 @@ export const initial = {
 };
 
 // Bundled images have hashed filenames in a production build. Resolve them at render time.
-export function mediaUrl(value) {
-    if (projectImages.has(value)) return projectImages.get(value);
-    if (!value || /[\x00-\x1f\\]/.test(value)) return '';
-    if (/^builtin:\d+$/.test(value)) return certificates[Number(value.slice(8))]?.image || '';
+export function mediaUrl(value, size = 'original') {
+    if (projectImages.has(value)) return projectImages.get(value)[size];
+    if (typeof value !== 'string' || /[\x00-\x1f\\]/.test(value)) return '';
+    if (/^builtin:\d+$/.test(value)) return certificates[Number(value.slice(8))]?.image[size] || '';
     if (/^\/[^/\\]/.test(value)) return value;
-    try {
-        const parsed = new URL(value);
-        return parsed.protocol === 'https:' ? parsed.href : '';
-    } catch { return ''; }
+    return httpsLink(value);
 }
 
 const Portfolio = createContext(null);

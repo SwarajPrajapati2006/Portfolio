@@ -47,10 +47,11 @@ return <section className="chapter" id="contact">
                     <a href="https://leetcode.com/SwarajPrajapati2006">LeetCode ↗</a>
                 </div>
             </div>
-            <form onSubmit={handleSubmit}>
-                <label>Name<input name="name" required autoComplete="name" /></label>
-                <label>Email<input type="email" name="email" required autoComplete="email" /></label>
-                <label>Message<textarea name="message" rows="3" required /></label>
+            <form method="post" onSubmit={handleSubmit}>
+                <input type="text" name="_gotcha" hidden tabIndex={-1} autoComplete="off"/>
+                <label>Name<input name="name" maxLength={100} required autoComplete="name" /></label>
+                <label>Email<input type="email" name="email" maxLength={254} required autoComplete="email" /></label>
+                <label>Message<textarea name="message" rows="3" maxLength={5000} required /></label>
                 <button className="action" disabled={status==='Sending...'}>Send message ↗</button>
                 <p role="status">{status || (showPopup && 'Message sent. Thank you!')}</p>
             </form>

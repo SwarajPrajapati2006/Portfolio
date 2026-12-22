@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { usePortfolio, mediaUrl } from '../portfolio';
-import { motion, AnimatePresence } from 'framer-motion';
+import { m, AnimatePresence } from 'framer-motion';
 
 export default function Skills() {
     const { skills, projects } = usePortfolio();
@@ -28,14 +28,14 @@ export default function Skills() {
             <div className="showcase">
                 <div className="stack">
                     <AnimatePresence initial={false}>
-                        {projects.length > 0 && [-1,1,0].map(offset => <motion.img key={active+'-'+offset} alt=""
+                        {projects.length > 0 && [-1,1,0].map(offset => <m.img key={active+'-'+offset} alt=""
                             className={'layer layer'+offset} loading="lazy"
-                            src={mediaUrl(projects[(active+offset+projects.length)%projects.length].image)}
+                            src={mediaUrl(projects[(active+offset+projects.length)%projects.length].image, 'thumb')}
                             initial={{clipPath:'inset(100% 0 0 0)'}} animate={{clipPath:'inset(0% 0 0 0)'}}
                             exit={{clipPath:'inset(0 0 100% 0)'}} transition={{duration:.5,ease:[.22,.7,.2,1]}} />)}
                     </AnimatePresence>
                     <div className="skill-logo">{mediaUrl(skill.icon) &&
-                        <img src={mediaUrl(skill.icon)} alt="" onError={e => e.target.style.display='none'} key={skill.icon}/>}</div>
+                        <img loading="lazy" src={mediaUrl(skill.icon)} alt="" onError={e => e.target.style.display='none'} key={skill.icon}/>}</div>
                 </div>
                 <p aria-live="polite">{skill.name} &nbsp; / &nbsp; {skill.percent}%</p>
             </div>

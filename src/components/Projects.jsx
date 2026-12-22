@@ -10,11 +10,13 @@ const filters = { all:'All', ...categories };
 function positionHint(event) {
     if (event.pointerType !== 'mouse') return;
     const photo = event.currentTarget;
-    photo.style.setProperty('--hint-x', event.nativeEvent.offsetX + 'px');
-    photo.style.setProperty('--hint-y', event.nativeEvent.offsetY + 'px');
+    const { offsetX, offsetY } = event.nativeEvent;
+    const { clientWidth, clientHeight } = photo;
+    photo.style.setProperty('--hint-x', offsetX + 'px');
+    photo.style.setProperty('--hint-y', offsetY + 'px');
     // Keep the pan inside the extra image area provided by the hover zoom.
-    photo.style.setProperty('--pan-x', (0.5 - event.nativeEvent.offsetX / photo.clientWidth) * 9 + '%');
-    photo.style.setProperty('--pan-y', (0.5 - event.nativeEvent.offsetY / photo.clientHeight) * 9 + '%');
+    photo.style.setProperty('--pan-x', (0.5 - offsetX / clientWidth) * 9 + '%');
+    photo.style.setProperty('--pan-y', (0.5 - offsetY / clientHeight) * 9 + '%');
 }
 
 function Reel({ items, reverse, playing, select }) {
@@ -27,8 +29,10 @@ function Reel({ items, reverse, playing, select }) {
         if (!visible || !playing || held || focused || !loop) return;
         const el = reel.current;
         let x = el.scrollLeft, last = performance.now(), frame;
+        let width = el.scrollWidth / 2;
+        const observer = new ResizeObserver(() => { width = el.scrollWidth / 2; });
+        observer.observe(el.firstElementChild);
         function tick(now) {
-            const width = el.scrollWidth / 2;
             x += Math.min(50, now - last) * (reverse ? -.036 : .036);
             last = now;
             x = (x + width) % width;
@@ -36,8 +40,11 @@ function Reel({ items, reverse, playing, select }) {
             frame = requestAnimationFrame(tick);
         }
         frame = requestAnimationFrame(tick);
-        return () => cancelAnimationFrame(frame);
-    }, [visible, playing, held, focused, loop, reverse]);
+        return () => {
+            cancelAnimationFrame(frame);
+            observer.disconnect();
+        };
+    }, [visible, playing, held, focused, loop, reverse, items.length]);
 
     return <div ref={reel} className="reel"
         onPointerEnter={e => e.pointerType === 'mouse' && setHeld(true)}
@@ -49,7 +56,7 @@ function Reel({ items, reverse, playing, select }) {
                 <span className="caption"><span>{String(item.number).padStart(2,'0')}</span>
                     {item.highlight || item.tags.slice(0,2).join(' / ')}</span>
                 <span className="work-photo" onPointerMove={positionHint}>
-                    <img loading="lazy" src={mediaUrl(item.image)} alt=""/>
+                    <img loading="lazy" decoding="async" src={mediaUrl(item.image, 'preview')} alt=""/>
                     <span>{item.title}</span>
                     <small className="project-hint" aria-hidden="true">View project ↗</small>
                 </span>
@@ -64,11 +71,9 @@ export default function Projects() {
     const [running, setRunning] = useState(!reduced);
     const [filter, setFilter] = useState('all');
     const [selected, setSelected] = useState(null);
-    const [video, setVideo] = useState(false);
     const rows = useRef(null);
     const { projects } = usePortfolio();
     const item = projects.find(p => p.id === selected);
-    const demo = youtubeEmbed(item?.ytLink);
     const shown = projects.map((p,i) => ({...p, number:i+1})).filter(p =>
         filter === 'all' || p.category === filter || (filter === 'hackathon' && p.hackathon));
     const split = Math.ceil(shown.length / 2);
@@ -100,18 +105,26 @@ export default function Projects() {
         {!shown.length && <p className="empty-list">No projects in this category yet.</p>}
         <div ref={rows} onTouchStart={() => setRunning(false)} onWheel={e => e.deltaX && setRunning(false)}>
             {groups.filter(items => items.length).map((items,i) => <Reel key={filter+i} items={items} reverse={i===1}
-                playing={running && !item} select={project => {setSelected(project.id);setVideo(false);}} />)}
+                playing={running && !item} select={project => setSelected(project.id)} />)}
         </div>
-        {item && <Viewer title={item.title} close={() => setSelected(null)}>
-            {video && demo ? <iframe src={demo} title={item.title} allowFullScreen/> : <img src={mediaUrl(item.image)} alt={item.title}/>}
-            <h3>{item.title}</h3>
-            <small>{item.tags.join(' / ')}</small>
-            <p>{item.desc}</p>
-            <div className="resources">
-                {Object.entries(projectLinks).map(([key,label]) => httpsLink(item[key]) &&
-                    <a key={key} href={httpsLink(item[key])} target="_blank" rel="noreferrer">{label} ↗</a>)}
-                {demo && <button onClick={() => setVideo(!video)}>{video ? 'Screenshot' : 'Play demo'}</button>}
-            </div>
-        </Viewer>}
+        {item && <ProjectViewer item={item} close={() => setSelected(null)} />}
     </section>;
+}
+
+export function ProjectViewer({ item, close }) {
+    const [video, setVideo] = useState(false);
+    const demo = youtubeEmbed(item.ytLink);
+    return <Viewer title={item.title} close={close}>
+        {video && demo ? <iframe src={demo} title={item.title} allowFullScreen
+            sandbox="allow-scripts allow-same-origin allow-presentation"
+            referrerPolicy="strict-origin-when-cross-origin"/> : <img src={mediaUrl(item.image)} alt={item.title}/>}
+        <h3>{item.title}</h3>
+        <small>{item.tags.join(' / ')}</small>
+        <p>{item.desc}</p>
+        <div className="resources">
+            {Object.entries(projectLinks).map(([key,label]) => httpsLink(item[key]) &&
+                <a key={key} href={httpsLink(item[key])} target="_blank" rel="noreferrer">{label} ↗</a>)}
+            {demo && <button onClick={() => setVideo(!video)}>{video ? 'Screenshot' : 'Play demo'}</button>}
+        </div>
+    </Viewer>;
 }

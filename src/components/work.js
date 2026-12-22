@@ -1,14 +1,14 @@
-import bentleyImg from '../assets/bentley.png';
-import joshImg from '../assets/josh app.png';
-import notesImg from '../assets/sticky notes.png';
-import textToSpeechImg from '../assets/text to speech convertor.png';
-import worldAtlasImg from '../assets/World Atlas.png';
-import foodGalaxyImg from '../assets/Food Galaxy.png';
-import gapGraphImg from '../assets/GapGraph.png';
-import flowTrackImg from '../assets/Flow-Track.png';
-import orderPulseImg from '../assets/Order_pulse.png';
+import bentleyImg from '../assets/bentley.png?portfolio';
+import joshImg from '../assets/josh app.png?portfolio';
+import notesImg from '../assets/sticky notes.png?portfolio';
+import textToSpeechImg from '../assets/text to speech convertor.png?portfolio';
+import worldAtlasImg from '../assets/World Atlas.png?portfolio';
+import foodGalaxyImg from '../assets/Food Galaxy.png?portfolio';
+import gapGraphImg from '../assets/GapGraph.png?portfolio';
+import flowTrackImg from '../assets/Flow-Track.png?portfolio';
+import orderPulseImg from '../assets/Order_pulse.png?portfolio';
 
-import irctcImg from '../assets/IRctc hackathon.png';
+import irctcImg from '../assets/IRctc hackathon.png?portfolio';
 
 const originals = [
     {
@@ -133,24 +133,12 @@ export const starterProjects = originals.map(({image, ...project}) => {
 });
 
 export const categories = { fullstack:'Full stack', frontend:'Frontend', hackathon:'Hackathons' };
+
+// Start the filmstrip on the track photograph, keeping the project list's order intact.
+export function featuredOrder(projects) {
+    const start = projects.findIndex(project => project.image === 'project:bentley-clone');
+    return start > 0 ? [...projects.slice(start), ...projects.slice(0, start)] : projects;
+}
 export const projectLinks = { link:'Live site', github:'GitHub', readme:'Readme', postman:'API docs' };
 
-export function httpsLink(value) {
-    if (!value) return '';
-    try {
-        const url = new URL(value);
-        return url.protocol === 'https:' && !url.username && !url.password ? url.href : '';
-    } catch { return ''; }
-}
-
-export function youtubeEmbed(value) {
-    const link = httpsLink(value);
-    if (!link) return '';
-    const url = new URL(link);
-    const host = url.hostname.replace(/^(www\.|m\.)/, '');
-    const [,type,video] = url.pathname.split('/');
-    const id = host === 'youtu.be' ? type
-        : host === 'youtube.com' && type === 'watch' ? url.searchParams.get('v')
-        : ['youtube.com','youtube-nocookie.com'].includes(host) && ['embed','shorts'].includes(type) ? video : '';
-    return /^[\w-]{11}$/.test(id) ? 'https://www.youtube.com/embed/' + id : '';
-}
+export { httpsLink, youtubeEmbed } from '../security';

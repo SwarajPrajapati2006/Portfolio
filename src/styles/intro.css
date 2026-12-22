@@ -1,43 +1,120 @@
-body:has(.signature-intro) { overflow: hidden }
-
-/* Let the portrait and fonts load behind the signature, then start the hero. */
-.site[inert] :is(.over-photo, #hero *), .site[inert] #hero::after { animation-play-state: paused }
+body:has(.signature-intro) { overflow:hidden }
+.site[inert] :is(.mast *, .featured *, #hero *), .site[inert] #hero::after { animation-play-state:paused }
 
 .signature-intro {
-    position: fixed;
-    inset: 0;
-    z-index: 20;
-    display: grid;
-    place-items: center;
-    width: 100%;
-    height: 100%;
-    background: radial-gradient(ellipse at center, #0d2927 0%, #061513 50%, #030a09 100%);
-    color: var(--cream);
-    animation: open-portfolio .65s cubic-bezier(.65,0,.25,1) forwards;
+    position:fixed;
+    inset:0;
+    z-index:20;
+    display:grid;
+    place-items:center;
+    width:100%;
+    height:100%;
+    overflow:hidden;
+    background:#000;
+    color:var(--cream);
+    animation:open-portfolio .45s 4.7s ease-out both;
 }
-.signature-intro:hover { opacity: 1 }
-.signature-intro:focus-visible { outline-offset: -5px }
-.signature-intro svg { width: min(67vw, 110vh, 1000px); overflow: visible }
-.signature-intro path {
-    stroke-dasharray: 1;
-    stroke-dashoffset: 1;
-    animation: sign-name linear both;
+.signature-intro:hover { opacity:1 }
+.signature-intro:focus-visible { outline-offset:-5px }
+.autograph {
+    width:min(53vw,95svh,960px);
+    overflow:visible;
+    animation:ink-away .4s 2.45s cubic-bezier(.7,0,.3,1) both;
 }
-.signature-intro span {
-    position: absolute;
-    bottom: max(30px, env(safe-area-inset-bottom));
-    font: var(--micro) 'Courier New', monospace;
-    letter-spacing: .08em;
-    text-transform: uppercase;
-    opacity: .7;
+.autograph path {
+    stroke-dasharray:1;
+    stroke-dashoffset:1;
+    animation:sign-name linear both;
 }
 @keyframes sign-name {
-    from { visibility: hidden; stroke-dashoffset: 1 }
-    to { visibility: visible; stroke-dashoffset: 0 }
+    from { visibility:hidden; stroke-dashoffset:1 }
+    to { visibility:visible; stroke-dashoffset:0 }
 }
-@keyframes open-portfolio {
-    to { opacity: 0; transform: scale(1.05) }
+@keyframes ink-away {
+    to { clip-path:inset(0 0 100%); transform:translateY(-20%) }
 }
-@media (max-width: 740px) {
-    .signature-intro svg { width: 91vw }
+.skip-intro {
+    position:absolute;
+    bottom:max(30px,env(safe-area-inset-bottom));
+    font:var(--micro) 'Courier New',monospace;
+    letter-spacing:.08em;
+    text-transform:uppercase;
+    animation:skip-away .25s 3.85s both;
+}
+@keyframes skip-away { from { opacity:.7 } to { opacity:0 } }
+
+/* Move both axes on the compositor without recalculating the strip layout. */
+.intro-strip {
+    position:absolute;
+    width:var(--frame-width);
+    display:flex;
+    gap:clamp(20px,10svh,10vw);
+    left:50%;
+    translate:-50% 0;
+    animation:wind 4.2s cubic-bezier(.36,.05,.3,1) both,
+              align-strip .8s 3.93s cubic-bezier(.75,0,.22,1) both;
+}
+.intro-strip img { width:100%; aspect-ratio:16/9; object-fit:cover; opacity:var(--frame-tone); border-radius:2px }
+.intro-strip.left {
+    bottom:calc(100% - var(--frame-width) * .5625);
+    flex-direction:column-reverse;
+    --edge-shift:-50vw; --offset:125svh;
+}
+.intro-strip.right {
+    top:calc(100% - var(--frame-width) * .5625);
+    flex-direction:column;
+    --edge-shift:calc(50vw - 100%); --offset:-125svh;
+}
+@keyframes wind {
+    from { transform:translateY(var(--offset)) }
+    42% { transform:translateY(calc(var(--offset) * .73)) }
+    to { transform:translateY(0) }
+}
+@keyframes align-strip {
+    from { translate:var(--edge-shift) 0 }
+    to { translate:-50% 0 }
+}
+.intro-count, .intro-name {
+    display:flex;
+    position:absolute;
+    font:400 min(7.5vw,15svh)/1 var(--serif);
+    letter-spacing:-.035em;
+}
+.intro-count {
+    height:1.06em;
+    overflow:hidden;
+    animation:counter .99s 2.62s ease-in-out both;
+}
+.intro-count > span { animation:roll-digit .77s 2.68s cubic-bezier(.45,0,.18,1) both }
+.intro-count > span+span { animation-delay:2.61s }
+.intro-count > span span { display:block; height:100% }
+@keyframes roll-digit { from { transform:translateY(0) } to { transform:translateY(-900%) } }
+@keyframes counter {
+    from { clip-path:inset(100% 0 0) }
+    24%,78% { clip-path:inset(0) }
+    to { clip-path:inset(0 0 100%) }
+}
+.intro-name { width:100%; justify-content:center; gap:.18em }
+.intro-name > span {
+    animation:name-in .46s 3.43s both, separate .82s 3.95s cubic-bezier(.7,0,.18,1) both;
+    --shift:-16.8vw;
+}
+.intro-name > span+span { --shift:16.8vw; animation-delay:3.49s,3.95s }
+@keyframes name-in {
+    from { clip-path:inset(100% -10% -30%); transform:translateY(70%); opacity:0 }
+    to { clip-path:inset(-30% -10%); transform:none; opacity:1 }
+}
+@keyframes separate { to { translate:var(--shift) 0 } }
+@keyframes open-portfolio { from { opacity:1 } to { opacity:0 } }
+
+@media(max-aspect-ratio:1/1) {
+    .autograph { width:76vw }
+    .intro-count { font-size:14vw }
+    .intro-name { font-size:10vw }
+    .intro-name > span { --shift:-10vw }
+    .intro-name > span+span { --shift:10vw }
+    .intro-strip.left { bottom:calc(90% - var(--frame-width) * .5625) }
+    .intro-strip.right { top:calc(100% - max(9svh,64px) - var(--frame-width) * .5625) }
+    .intro-strip img:not(:first-child) { animation:skip-away .35s 3.8s both }
+    .intro-strip { --frame-tone:.44; mask-image:linear-gradient(black 15%,#0009 40%,#0009 60%,black 85%) }
 }

@@ -1,10 +1,19 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowUpRight, LogOut, Plus, Pencil, Trash2 } from 'lucide-react';
-import { db, owner, usePortfolio, portraits, initial, mediaUrl, originalResume } from '../portfolio';
+import { createClient } from '@supabase/supabase-js';
+import { usePortfolio, portraits, initial, mediaUrl, originalResume } from '../portfolio';
 import { categories, projectLinks, httpsLink, youtubeEmbed, starterProjects } from './work';
 import '../styles/admin.css';
 import { CertificateImage } from './Certificate';
+import { validateUpload } from '../security';
+
+const url = import.meta.env.VITE_SUPABASE_URL;
+const key = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY;
+const owner = import.meta.env.VITE_PORTFOLIO_OWNER_ID;
+const db = url && key ? createClient(url, key, {
+    auth: { detectSessionInUrl: false, storage: window.sessionStorage },
+}) : null;
 
 const sections = { projects: 'Projects', resume: 'Résumé', certificates: 'Certificates', skills: 'Skills', profile: 'Photos' };
 const itemNames = { projects:'project', certificates:'certificate', skills:'skill' };
@@ -25,15 +34,15 @@ function Login() {
                 email: form.get('email').trim(), password: form.get('password'),
             });
             if (error) throw error;
-        } catch (error) {
-            setMessage(error.message);
+        } catch {
+            setMessage('Sign-in failed. Check your email and password or try again later.');
         } finally { setBusy(false); }
     }
     return <section className="login-panel">
         <img src="/brand/sp-144.png" width="64" alt="SP"/>
         <small>Swaraj Prajapati / Private access</small>
         <h1>Portfolio <i>admin</i></h1>
-        <form onSubmit={login}>
+        <form method="post" onSubmit={login}>
             <label>Email<input name="email" type="email" autoComplete="username" required /></label>
             <label>Password<input name="password" type="password" autoComplete="current-password" required /></label>
             {message && <p role="alert">{message}</p>}
@@ -187,7 +196,7 @@ function Dashboard() {
                     </button>}
                 </div>
                 {rows.map(row => <div key={row.id} className="admin-row">
-                    {project ? <img src={mediaUrl(row.image)} alt=""/> :
+                    {project ? <img loading="lazy" src={mediaUrl(row.image, 'thumb')} alt=""/> :
                         skill ? mediaUrl(row.icon) && <img src={mediaUrl(row.icon)} alt=""/> : <CertificateImage cert={row}/>}
                     <div><strong>{row.title || row.name}</strong>
                         <p>{project ? categories[row.category] : skill ? row.percent+'%' : [row.issuer, row.date].filter(Boolean).join(' · ')}</p></div>
@@ -201,11 +210,7 @@ function Dashboard() {
     </section>;
 }
 async function upload(file, folder) {
-    const ext = {'image/png':'png','image/jpeg':'jpg','image/webp':'webp','application/pdf':'pdf'}[file.type];
-    if (!ext || !file.size || (folder === 'resume' ? ext !== 'pdf' : ext === 'pdf' && folder !== 'certificates'))
-        throw new Error('Choose a supported, non-empty file.');
-    if (file.size > 10 * 1024 * 1024) throw new Error('Choose a file smaller than 10 MB.');
-    if (ext === 'pdf' && await file.slice(0,5).text() !== '%PDF-') throw new Error('Choose a valid PDF file.');
+    const ext = await validateUpload(file, folder);
     const path = folder + '/' + crypto.randomUUID() + '.' + ext;
     const storage = db.storage.from(bucket);
     const {error} = await storage.upload(path, file, {contentType:file.type, upsert:false});

@@ -1,36 +1,54 @@
-import React from 'react';
+import React, { useEffect, useRef } from 'react';
 import { ArrowDown, Github, Linkedin, Mail } from 'lucide-react';
 import PortraitLens from './PortraitLens';
+import { useSectionScroll } from '../hooks/useSectionScroll';
 import { usePortfolio, mediaUrl, portraits } from '../portfolio';
 
-const marks = Array.from({ length: 17 }, (_, i) => String(i * 50).padStart(3, '0'));
+const roles = [
+    ['Software', 'Engineer'],
+    ['UI/UX', 'Designer'],
+    ['System', 'Architecture'],
+    ['Full Stack', 'Developer'],
+];
 
-function NumberStrip({ side }) {
-    const numbers = side === 'left' ? marks : [...marks].reverse();
-    return (
-        <div className={'scale scale-' + side} aria-hidden="true">
-            <div className="scale-track">
-                {numbers.concat(numbers).map((number, index) =>
-                    <span key={index}>{number}</span>
-                )}
-            </div>
-        </div>
-    );
-}
+export default function Hero({ showFeatured = false }) {
+    const { profile, projects } = usePortfolio();
+    const nextIsWork = showFeatured && projects.length > 0;
+    const scrollTo = useSectionScroll();
+    const hero = useRef(null);
 
-export default function Hero() {
-    const { profile } = usePortfolio();
+    useEffect(() => {
+        // A sticky hero stays in the viewport even after the next section covers it.
+        const element = hero.current;
+        let height = element.offsetHeight;
+        function checkScroll() {
+            element.classList.toggle('covered', window.scrollY >= height);
+        }
+        const observer = new ResizeObserver(([entry]) => {
+            height = entry.contentRect.height;
+            checkScroll();
+        });
+        observer.observe(element);
+        window.addEventListener('scroll', checkScroll, { passive: true });
+        return () => {
+            observer.disconnect();
+            window.removeEventListener('scroll', checkScroll);
+        };
+    }, []);
+
     return (
-        <section id="hero" aria-label="Introduction">
+        <section ref={hero} id="hero" aria-label="Introduction">
             <img className="portrait" src={mediaUrl(profile.hero_image) || portraits.hero_image} alt="" fetchpriority="high" />
             <PortraitLens />
-            <NumberStrip side="left" />
-            <NumberStrip side="right" />
             <div className="title-lockup">
-                <a className="eyebrow" href="#about">About me</a>
+                <button className="eyebrow" onClick={() => scrollTo('about')}>About me</button>
                 <h1 aria-label="Swaraj Prajapati"><span><i>S</i>waraj</span> <span><i>P</i>rajapati</span></h1>
             </div>
-            <div className="roles"><span>Full stack</span><span>Ahmedabad, IN</span><span>Developer</span></div>
+            <div className="roles">
+                {roles.map(([first, last]) => (
+                    <span key={first}>{first} <span>{last}</span></span>
+                ))}
+            </div>
             <div className="hero-info">
                 <div className="socials">
                     <a href="https://github.com/SwarajPrajapati2006" aria-label="GitHub"><Github /></a>
@@ -39,7 +57,10 @@ export default function Hero() {
                 </div>
                 <p>CS engineering student<br />Available for project work</p>
             </div>
-            <a href="#about" className="down" aria-label="Scroll to About"><ArrowDown size={21} strokeWidth={1.3}/></a>
+            <button onClick={() => scrollTo(nextIsWork ? 'featured' : 'about')} className="down"
+                aria-label={nextIsWork ? 'Scroll to featured projects' : 'Scroll to About'}>
+                <ArrowDown size={21} strokeWidth={1.3}/>
+            </button>
         </section>
     );
 }

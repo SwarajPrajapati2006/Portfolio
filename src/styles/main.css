@@ -10,8 +10,8 @@
     --micro:clamp(10px,.78vw,15px);
     background:var(--paper);
 }
-html { scrollbar-width:none }
-html::-webkit-scrollbar { display:none }
+:is(html, body, .site, .site *) { scrollbar-width:none }
+:is(html, body, .site, .site *)::-webkit-scrollbar { display:none; width:0; height:0 }
 html:not(.lenis) { scroll-behavior:smooth }
 .light { --paper:#f2ecde; --ink:#22241f; --soft:#4d5047; --rule:#0003 }
 body { font:var(--micro)/1.32 Arial,sans-serif }
@@ -28,16 +28,35 @@ h2 i,h1 i { padding-right:.04em }
 small,.caption,.eyebrow,.hero-info p,footer,.showcase p { font:var(--micro)/1.15 'Courier New',monospace; text-transform:uppercase }
 .label,.action,.resources,.filters,.mast,.roles,form,.skill-list { text-transform:uppercase; font-weight:500 }
 .label { margin-bottom:1.7em; font:inherit; text-transform:uppercase; text-align:left; letter-spacing:0 }
-.label:before,nav [aria-current]:before { content:'•'; margin-right:.6em }
+.label:before,.edition:before { content:'•'; margin-right:.6em }
 .action,.resources>* { display:inline-block; border-bottom:1px solid; padding:6px 0 }
 .resources,.controls,.filters { display:flex; flex-wrap:wrap; align-items:center; gap:1.6em }
-.mast { display:flex; align-items:flex-start; position:relative; z-index:5; padding:var(--gutter); gap:10vw }
-.over-photo { position:absolute; inset:0 0 auto; color:var(--cream); animation:appear 1s both .3s }
-.signature { flex:none; width:clamp(44px,3.4vw,68px); margin-top:-7px }
-.signature svg { display:block; width:100%; height:auto }
+.curtain { display:flex; position:fixed; inset:0; z-index:12; pointer-events:none }
+.curtain div { flex:1; background:black; transform-origin:bottom }
+.curtain div+div { transform-origin:top; margin-left:-1px }
+.mast { display:flex; align-items:flex-start; position:relative; z-index:5; padding:var(--gutter); gap:5vw }
+.over-photo { position:absolute; inset:0 0 auto; color:var(--cream); pointer-events:none }
+.over-photo :is(a,button,nav) { pointer-events:auto }
+.signature { display:flex; align-items:center; gap:.35em; margin-top:-.28em; font:400 clamp(20px,1.55vw,34px)/1 var(--serif); text-transform:none; letter-spacing:-.03em }
+.signature svg { width:1.45em; height:1.45em }
+.mast > :is(.signature,.edition,.menu), .mast nav div { animation:mast-in .8s cubic-bezier(.2,.7,.18,1) .16s both }
+.mast .edition { animation-delay:.23s }
+.mast nav div { animation-delay:.32s }
+.mast nav div:nth-child(2) { animation-delay:.4s }
+.mast nav div:nth-child(3) { animation-delay:.48s }
+@keyframes mast-in {
+    from { opacity:0; transform:translateY(-55%); clip-path:inset(100% -2em 0) }
+    to { opacity:1; transform:none; clip-path:inset(-1em -2em) }
+}
 nav { margin-left:auto; display:flex; gap:clamp(36px,5.7vw,120px) }
-nav a { display:block; padding-bottom:3px }
-nav a:hover { text-decoration:underline; text-underline-offset:3px }
+nav a { display:block; overflow:hidden; position:relative; padding-left:1em; margin-left:-1em; margin-bottom:3px }
+nav a:before { position:absolute; left:0; content:'•'; opacity:0; transition:opacity .3s }
+nav a:is([aria-current],:hover,:focus-visible):before { opacity:1 }
+nav a span { display:block; position:relative; transition:transform .48s cubic-bezier(.22,.7,.2,1) }
+nav a span:after { content:attr(data-label); position:absolute; left:0; top:100%; white-space:nowrap }
+@media(hover:hover) and (prefers-reduced-motion:no-preference) and (min-width:741px) {
+    nav a:hover span { transform:translateY(-100%) }
+}
 .menu { display:none }
 
 /* Only the photo and edge lighting move behind the type. */
@@ -48,10 +67,10 @@ nav a:hover { text-decoration:underline; text-underline-offset:3px }
 .portrait {
     position:absolute; width:100%; height:96%; top:4%; object-fit:cover; object-position:50% 36%;
     mask-image:linear-gradient(transparent,black 6%); z-index:-2;
-    --close-up:1.095;
+    --close-up:1.28;
     transform-origin:50% 33%;
-    animation:settle 2.5s cubic-bezier(.18,.7,.25,1) both,
-              portrait-zoom 10s ease-in-out 2.5s infinite alternate;
+    animation:settle 1.25s cubic-bezier(.18,.7,.25,1) both,
+              portrait-zoom 4.6s ease-in-out 1.25s infinite alternate;
 }
 #hero:before {
     position:absolute; content:''; inset:0; z-index:-1; pointer-events:none;
@@ -63,6 +82,7 @@ nav a:hover { text-decoration:underline; text-underline-offset:3px }
                radial-gradient(ellipse 35% 54% at 94% 32%,#0ab5a84d,transparent);
     animation:teal-light 10s ease-in-out 2.5s infinite alternate both;
 }
+#hero.covered *, #hero.covered::after { animation-play-state:paused }
 @keyframes teal-light {
     from { opacity:.38; transform:translate3d(-3%,4%,0) }
     to { opacity:1; transform:translate3d(4%,-4%,0) }
@@ -85,40 +105,50 @@ nav a:hover { text-decoration:underline; text-underline-offset:3px }
 .portrait-lens svg:nth-child(2) { right:3.6%; top:5.76%; rotate:90deg }
 .portrait-lens svg:nth-child(3) { right:3.6%; bottom:5.76%; rotate:180deg }
 .portrait-lens svg:nth-child(4) { left:3.6%; bottom:5.76%; rotate:270deg }
-.scale {
-    position:absolute; top:0; bottom:0; overflow:hidden; pointer-events:none;
-    opacity:.28; font:clamp(7px,.55vw,11px) monospace;
-    mask-image:linear-gradient(transparent,black 8%,black 92%,transparent);
-}
-.scale-track {
-    height:200%; display:flex; flex-direction:column; justify-content:space-around;
-    animation:roll-strip 26s linear infinite;
-}
-.scale span { writing-mode:vertical-rl }
-.scale-left { left:33.33% }
-.scale-right { right:33.33% }
-.scale-right .scale-track { animation-direction:reverse }
-/* The second copy meets the first at the exact same offset on each loop. */
-@keyframes roll-strip {
-    from { transform:translateY(0) }
-    to { transform:translateY(-50%) }
-}
 .title-lockup { position:absolute; top:39.4%; width:100%; text-align:center; transform:translateY(-50%) }
-.eyebrow { display:inline-block; margin-bottom:.38vw; animation:appear .9s both .4s }
+.eyebrow { position:relative; z-index:1; display:inline-block; margin-bottom:.38vw; animation:appear .9s both .4s }
 h1 { font-size:min(11.1vw,20svh); line-height:.91; white-space:nowrap; letter-spacing:-.032em; word-spacing:.08em }
 h1 span { display:inline-block; animation:lift 1.3s cubic-bezier(.18,.75,.23,1) both }
 h1 span+span { animation-delay:.12s }
-.roles { position:absolute; top:54%; width:100%; display:grid; grid-template-columns:1fr 1fr 1fr;
-    align-items:center; padding-inline:var(--gutter); animation:appear 1s .55s both }
-.roles span:nth-child(2) { text-align:center }
-.roles span:last-child { text-align:right }
+.roles {
+    position:absolute; top:54%; width:100%; padding-inline:var(--gutter);
+    display:grid; grid-template-columns:repeat(4,1fr); text-align:center;
+    animation:appear 1s .55s both;
+}
+@media(prefers-reduced-motion:no-preference) {
+    /* Three visible positions, one incoming title. Each step holds for 2.6s and moves for 1.24s. */
+    .roles { display:block; padding:0; --step:3.84s; --inset:clamp(12px,1.25vw,32px) }
+    .roles > span {
+        position:absolute; left:0; white-space:nowrap;
+        animation:cycle-role calc(4 * var(--step)) cubic-bezier(.64,0,.12,1) infinite;
+    }
+    .roles > span:nth-child(2) { animation-delay:calc(-3 * var(--step)) }
+    .roles > span:nth-child(3) { animation-delay:calc(-2 * var(--step)) }
+    .roles > span:nth-child(4) { animation-delay:calc(-1 * var(--step)) }
+    @keyframes cycle-role {
+        0%,17%,100% { transform:translateX(var(--inset)) }
+        25% { transform:translateX(-50vw); visibility:hidden }
+        25.01%,42% { transform:translateX(calc(150vw - 100%)); visibility:hidden }
+        50%,67% { transform:translateX(calc(100vw - 100% - var(--inset))) }
+        75%,92% { transform:translateX(calc(50vw - 50%)) }
+    }
+}
+@media(max-width:500px) {
+    .roles span span { display:block }
+}
+@media(prefers-reduced-motion:reduce) and (max-width:640px) {
+    .roles { grid-template-columns:repeat(2,1fr); row-gap:3px }
+    .roles span span { display:inline }
+    .roles + .hero-info { top:68% }
+}
 .hero-info { position:absolute; top:60%; width:100%; text-align:center; animation:appear 1s .75s both }
 .socials { display:flex; justify-content:center; gap:10px; margin-bottom:3.4svh }
 .socials a,.controls button,.close { display:grid; place-items:center; width:30px; height:30px; border-radius:50%; border:1px solid #ffebc177 }
 .socials svg,.controls svg { width:14px; height:14px; stroke-width:1.5 }
 .socials a:hover,.close:hover { opacity:1; color:black; background:var(--cream) }
 .hero-info p { color:#e1d6c2 }
-.down { position:absolute; bottom:3%; left:50%; margin-left:-22px; padding:12px; animation:drift 2.5s ease-in-out infinite }
+.down { position:absolute; bottom:3%; left:50%; margin-left:-22px; padding:12px }
+.down svg { animation:drift 2.5s ease-in-out infinite }
 @keyframes settle { from { transform:scale(1.13); opacity:.45 } to { transform:scale(1); opacity:1 } }
 @keyframes lift { from { opacity:0; transform:translateY(36%); filter:blur(7px) } }
 @keyframes appear { from { opacity:0 } }
@@ -194,8 +224,7 @@ sup { font-size:.32em; vertical-align:top; letter-spacing:0; margin-left:.15em }
 .controls { gap:6px }
 .controls button { border-color:var(--rule); width:36px; height:36px }
 .controls button:hover { border-color:currentColor }
-.reel { display:flex; overflow-x:auto; scrollbar-width:none; margin-top:2vw; overscroll-behavior-x:contain }
-.reel::-webkit-scrollbar { display:none }
+.reel { display:flex; overflow-x:auto; margin-top:2vw; overscroll-behavior-x:contain }
 .work { flex:0 0 28vw; padding-inline:1.2vw; min-width:0 }
 .work:focus-visible { outline-offset:-2px }
 .caption { display:flex; justify-content:space-between; font-size:clamp(10px,.82vw,18px); padding:.7em 0; align-items:center }
@@ -237,6 +266,7 @@ form label { display:block; margin-bottom:18px }
 input,textarea { display:block; width:100%; resize:vertical; padding:8px 0; background:transparent; color:inherit; font:16px/1.4 Arial; border:0; border-bottom:1px solid var(--rule); border-radius:0 }
 footer { display:flex; justify-content:space-between; gap:12px; align-items:center; padding:32px var(--gutter); color:var(--soft) }
 @media(max-width:1000px) {
+    .edition { display:none }
     .work { flex-basis:40vw }
     .work-photo span { font-size:5vw }
     .skills-stage { width:88% }
@@ -251,7 +281,9 @@ footer { display:flex; justify-content:space-between; gap:12px; align-items:cent
     .edition { display:none }
     nav { display:none }
     nav.open { display:grid; gap:0; position:absolute; top:100%; right:var(--gutter); padding:18px 32px; background:var(--paper); color:var(--ink); animation:appear .3s }
-    nav a { padding:12px 0; font-size:13px }
+    nav a { padding-block:12px; font-size:13px }
+    nav a span:after { display:none }
+    .mast nav.open div { animation-delay:0s }
     .portrait { height:87%; top:7%; mask-image:linear-gradient(transparent,black 8%,black 87%,transparent) }
     #hero:before { background:linear-gradient(#0006,transparent 30%,transparent 50%,#030c0bf5 97%),#0004 }
     .title-lockup { top:43% }
@@ -283,14 +315,12 @@ footer { display:flex; justify-content:space-between; gap:12px; align-items:cent
     footer { font-size:9px }
 }
 @media(max-aspect-ratio:3/4) {
-    .portrait { --close-up:1.055; height:78%; top:10%; mask-image:linear-gradient(transparent,black 10%,black 83%,transparent) }
+    .portrait { --close-up:1.17; height:78%; top:10%; mask-image:linear-gradient(transparent,black 10%,black 83%,transparent) }
     h1 { font-size:min(18.8vw,14svh,132px); white-space:normal; line-height:.88 }
     h1 span { display:block }
     .title-lockup { top:41% }
     .roles { top:59% }
     .hero-info { top:66% }
-    .scale-left { left:21% }
-    .scale-right { right:21% }
 }
 @media(max-height:530px) {
     #hero { position:relative }
