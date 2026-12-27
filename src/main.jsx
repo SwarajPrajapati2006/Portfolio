@@ -11,8 +11,11 @@ ReactDOM.createRoot(document.getElementById('root')).render(
     <React.StrictMode>
         <BrowserRouter>
       <ReactLenis root options={{
-        lerp: 0.095,
+        smoothWheel: true,
+        lerp: 0.075,
+        wheelMultiplier: 0.9,
         smoothKeyboard: true,
+        stopInertiaOnNavigate: true,
         allowNestedScroll: true,
         // Leave sideways trackpad swipes and Shift+wheel to the project rows.
         virtualScroll: ({ event, deltaX, deltaY }) =>

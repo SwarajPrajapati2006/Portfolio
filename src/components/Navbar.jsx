@@ -18,7 +18,6 @@ export default function Navbar({ path }) {
                     <path d="M229 119C287 119 346 116 375 116C444 116 488 150 478 215C467 277 409 311 319 309L318 301C369 298 395 253 405 214C418 154 393 122 337 127C325 153 312 204 298 246L246 207C256 160 285 126 228 122Z" />
                     <path d="M220 295L270 329L244 415C237 443 241 454 272 459L271 462H129L130 459C166 455 175 445 184 413C106 430 39 407 33 354C28 308 83 269 140 262C52 309 88 406 189 400Z" />
                 </svg>
-                <span><i>S</i>waraj <i>P</i>rajapati</span>
             </Link>
             <span className="edition">Full stack developer</span>
             <button className="menu" aria-controls="navigation" aria-expanded={open}

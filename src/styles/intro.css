@@ -2,6 +2,8 @@ body:has(.signature-intro) { overflow:hidden }
 .site[inert] :is(.mast *, .featured *, #hero *), .site[inert] #hero::after { animation-play-state:paused }
 
 .signature-intro {
+    --frame-width:min(14vw,29svh);
+    --frame-tone:.62;
     position:fixed;
     inset:0;
     z-index:20;
@@ -108,6 +110,7 @@ body:has(.signature-intro) { overflow:hidden }
 @keyframes open-portfolio { from { opacity:1 } to { opacity:0 } }
 
 @media(max-aspect-ratio:1/1) {
+    .signature-intro { --frame-width:min(25vw,16svh) }
     .autograph { width:76vw }
     .intro-count { font-size:14vw }
     .intro-name { font-size:10vw }
@@ -117,4 +120,8 @@ body:has(.signature-intro) { overflow:hidden }
     .intro-strip.right { top:calc(100% - max(9svh,64px) - var(--frame-width) * .5625) }
     .intro-strip img:not(:first-child) { animation:skip-away .35s 3.8s both }
     .intro-strip { --frame-tone:.44; mask-image:linear-gradient(black 15%,#0009 40%,#0009 60%,black 85%) }
+}
+
+@media(max-height:540px) and (orientation:landscape) {
+    .signature-intro { --frame-width:21svh }
 }

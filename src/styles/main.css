@@ -163,6 +163,10 @@ h1 span+span { animation-delay:.12s }
 }
 .chapter { position:relative; padding-block:6vw; scroll-margin-top:20px }
 .bio { display:grid; grid-template-columns:42% 41%; align-items:center; gap:9%; padding-top:12vw }
+#hero + .chapters > .bio { scroll-margin-top:0; min-height:100svh; justify-content:center }
+@media(min-width:741px) {
+    #hero + .chapters > .bio { padding-top:6vw; justify-content:start }
+}
 .bio figure { overflow:hidden }
 .bio figure img { width:100%; aspect-ratio:1.04; object-fit:cover; object-position:center 35%; transform-origin:50% 35% }
 @supports (animation-timeline:view()) {

@@ -11,9 +11,8 @@ const roles = [
     ['Full Stack', 'Developer'],
 ];
 
-export default function Hero({ showFeatured = false }) {
-    const { profile, projects } = usePortfolio();
-    const nextIsWork = showFeatured && projects.length > 0;
+export default function Hero() {
+    const { profile } = usePortfolio();
     const scrollTo = useSectionScroll();
     const hero = useRef(null);
 
@@ -57,8 +56,7 @@ export default function Hero({ showFeatured = false }) {
                 </div>
                 <p>CS engineering student<br />Available for project work</p>
             </div>
-            <button onClick={() => scrollTo(nextIsWork ? 'featured' : 'about')} className="down"
-                aria-label={nextIsWork ? 'Scroll to featured projects' : 'Scroll to About'}>
+            <button onClick={() => scrollTo('about')} className="down" aria-label="Scroll to About">
                 <ArrowDown size={21} strokeWidth={1.3}/>
             </button>
         </section>

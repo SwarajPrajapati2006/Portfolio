@@ -1,12 +1,14 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowUpRight, LogOut, Plus, Pencil, Trash2 } from 'lucide-react';
+import { ArrowUpRight, LogOut, Plus, Pencil, Trash2, Layers } from 'lucide-react';
 import { createClient } from '@supabase/supabase-js';
 import { usePortfolio, portraits, initial, mediaUrl, originalResume } from '../portfolio';
 import { categories, projectLinks, httpsLink, youtubeEmbed, starterProjects } from './work';
 import '../styles/admin.css';
 import { CertificateImage } from './Certificate';
 import { validateUpload } from '../security';
+import { setShowcase, showcaseProjects } from '../showcase';
+import ShowcasePanel from './ShowcasePanel';
 
 const url = import.meta.env.VITE_SUPABASE_URL;
 const key = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY;
@@ -15,7 +17,7 @@ const db = url && key ? createClient(url, key, {
     auth: { detectSessionInUrl: false, storage: window.sessionStorage },
 }) : null;
 
-const sections = { projects: 'Projects', resume: 'Résumé', certificates: 'Certificates', skills: 'Skills', profile: 'Photos' };
+const sections = { projects: 'Projects', showcase: '3D showcase', resume: 'Résumé', certificates: 'Certificates', skills: 'Skills', profile: 'Photos' };
 const itemNames = { projects:'project', certificates:'certificate', skills:'skill' };
 const photoNames = { hero_image: 'Homepage background', about_image: 'About portrait' };
 const images = 'image/jpeg,image/png,image/webp';
@@ -73,7 +75,7 @@ export default function Admin() {
     }
     return <main className="admin" id="top">
         <header>
-            <Link to="/">View portfolio <ArrowUpRight size={16}/></Link>
+            <Link to="/"><img src="/brand/sp-144.png" width="34" height="34" alt=""/>View portfolio <ArrowUpRight size={16}/></Link>
             {user && <button onClick={logout}><LogOut size={16}/> Sign out</button>}
         </header>
         {error && <p role="alert">{error}</p>}
@@ -96,10 +98,18 @@ function Dashboard() {
     const skill = tab === 'skills';
     const profile = tab === 'profile';
     const project = tab === 'projects';
+    const showcase = tab === 'showcase';
+    const featured = showcaseProjects(content.projects);
     const resume = tab === 'resume';
-    const table = project || resume ? 'profile' : tab;
+    const table = project || showcase || resume ? 'profile' : tab;
     const version = content.profile.projects_version;
 
+    function switchTab(key) {
+        if (key === tab && showcase) return;
+        if (showcase && editing && !window.confirm('Discard your unpublished showcase changes?')) return;
+        setTab(key);
+        edit(null);
+    }
     function edit(row) {
         setEditing(project && row ? {...row, version} : row);
         setError('');
@@ -162,21 +172,25 @@ function Dashboard() {
     }
 
     return <section className="dashboard">
-        <small>SP / Portfolio admin</small>
+        <small>Swaraj Prajapati / Portfolio admin</small>
         <h1>Manage <i>content</i></h1>
         <div className="admin-tabs">
             {Object.entries(sections).map(([key, label]) => <button key={key} disabled={busy}
-                aria-pressed={tab===key} onClick={() => {setTab(key); edit(null);}}>
-                {label} {Array.isArray(content[key]) && content[key].length}
+                aria-pressed={tab===key} onClick={() => switchTab(key)}>
+                {label} {Array.isArray(content[key]) && <span>{content[key].length}</span>}
             </button>)}
         </div>
         {content.status !== 'ready' ? <p>{content.status === 'loading' ? 'Loading…' :
             'Supabase is unavailable. Reload this page before editing.'}</p>
-        : (project || resume) && (version === undefined || !('resume_url' in content.profile))
+        : (project || showcase || resume) && (version === undefined || !('resume_url' in content.profile))
             ? <p role="alert">The database needs the update in supabase/projects-resume.sql.</p> : <>
             {message && <p role="status">{message}</p>}
-            {!editing && error && <p role="alert">{error}</p>}
-            {resume ? <ResumePanel key={content.resumeUrl} url={content.resumeUrl} busy={busy} save={save}/>
+            {(!editing || showcase) && error && <p role="alert">{error}</p>}
+            {showcase ? <ShowcasePanel projects={content.projects} version={version} draft={editing} busy={busy}
+                change={draft => { setEditing(draft); setError(''); setMessage(''); }}
+                publish={ids => run(() => publishProjects(setShowcase(content.projects, ids)), 'Showcase published to the homepage.')}
+                goToProjects={() => switchTab('projects')} />
+            : resume ? <ResumePanel key={content.resumeUrl} url={content.resumeUrl} busy={busy} save={save}/>
             : editing ? <Editor tab={tab} row={editing} busy={busy} onSave={save}
                 cancel={() => edit(null)} report={setError} error={error}/>
             : profile ? Object.entries(photoNames).map(([field,label]) =>
@@ -191,6 +205,9 @@ function Dashboard() {
                     <button disabled={busy} className="primary" onClick={() => edit({})}>
                         <Plus size={17}/> Add {itemNames[tab]}
                     </button>
+                    {project && <button disabled={busy} onClick={() => switchTab('showcase')}>
+                        <Layers size={16}/> Manage 3D showcase
+                    </button>}
                     {!rows.length && <button disabled={busy} onClick={importDefaults}>
                         Import {project ? starterProjects.length : initial[tab].length} existing {tab}
                     </button>}
@@ -199,6 +216,7 @@ function Dashboard() {
                     {project ? <img loading="lazy" src={mediaUrl(row.image, 'thumb')} alt=""/> :
                         skill ? mediaUrl(row.icon) && <img src={mediaUrl(row.icon)} alt=""/> : <CertificateImage cert={row}/>}
                     <div><strong>{row.title || row.name}</strong>
+                        {project && featured.includes(row) && <span className="showcase-badge">Showcase {featured.indexOf(row) + 1}</span>}
                         <p>{project ? categories[row.category] : skill ? row.percent+'%' : [row.issuer, row.date].filter(Boolean).join(' · ')}</p></div>
                     <button disabled={busy} onClick={() => edit(row)}><Pencil size={16}/> Edit</button>
                     <button disabled={busy} aria-label={'Remove '+(row.title || row.name)} onClick={() => remove(row)}>
@@ -279,6 +297,13 @@ function ProjectFields({row}) {
         <label>Description<textarea name="desc" rows="4" required defaultValue={row.desc}/></label>
         <label>Technologies, separated by commas<input name="tags" placeholder="React, Node.js, Supabase" defaultValue={row.tags?.join(', ')}/></label>
         <label>Card caption (optional)<input name="highlight" maxLength={55} placeholder="Defaults to the first two technologies" defaultValue={row.highlight}/></label>
+        <label>3D showcase frame
+            <select name="device" defaultValue={row.device || 'auto'}>
+                <option value="auto">Automatic by screenshot orientation</option>
+                <option value="laptop">Laptop</option>
+                <option value="phone">Phone</option>
+            </select>
+        </label>
         <details className="project-links">
             <summary>Project links (optional)</summary>
             {Object.entries({...projectLinks,ytLink:'YouTube demo'}).map(([key,label]) =>
@@ -321,7 +346,7 @@ function Editor({tab,row,busy,onSave,cancel,report,error}) {
             if (skill) return { name:text('title'), percent:Number(text('percent')), icon:uploaded || url || null };
             const image = uploaded || row.image;
             if (project) return {
-                title:text('title'), desc:text('desc'), category:text('category'), image, ...links,
+                title:text('title'), desc:text('desc'), category:text('category'), device:text('device'), image, ...links,
                 tags:text('tags').split(',').map(tag => tag.trim()).filter(Boolean),
                 hackathon:fields.has('hackathon'), highlight:text('highlight'),
             };

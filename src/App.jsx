@@ -42,13 +42,12 @@ function Page({ location, light, toggle }) {
         <main>
             <Routes location={location}>
                 <Route path="/" element={<>
-                    <Hero showFeatured />
-                    <FeaturedWork />
+                    <Hero />
                     <div className="chapters">
                         <About />
+                        <FeaturedWork />
                         <Skills />
                         <Certificate />
-                        <Projects />
                         <Contact />
                     </div>
                 </>} />

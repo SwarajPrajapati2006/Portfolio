@@ -1,8 +1,12 @@
 # Portfolio admin
 
-Open `/admin` and sign in with the owner email and password from this project's Supabase Authentication users. Choose **Projects**, **Résumé**, **Certificates**, **Skills**, or **Photos**, then **Save & publish**. The portfolio refreshes its data on page load and when its tab regains focus.
+Open `/admin` and sign in with the owner email and password from this project's Supabase Authentication users. Choose **Projects**, **3D showcase**, **Résumé**, **Certificates**, **Skills**, or **Photos**, then **Save & publish**. The portfolio refreshes its data on page load and when its tab regains focus.
 
 **Projects** starts with the ten original projects. The first edit saves the list in `profile.projects`. New projects appear first. You can include a full-stack or frontend project in Hackathons too. Keep the original titles in `src/components/work.js` stable because they identify bundled images. You can freely rename a project through the admin panel.
+
+**3D showcase** controls Selected Work after About Me on the homepage. Select one to three projects and use the arrows to set their order. Click a thumbnail to preview it. Removing a slide keeps the project in the gallery. Save the selection to pin it, or choose **Use automatic selection** and publish to return to the default order. If you delete the last pinned project, the showcase automatically selects from the remaining projects.
+
+In **Projects**, edit a project to override its automatic phone or laptop frame. The optional `device` and `showcasePosition` fields live inside each project in `profile.projects`. No schema update is needed.
 
 **Résumé** lets you preview and replace your PDF, hide both public links or restore the original file. Removing links leaves the original `/Resume.pdf` and previous uploads reachable by their direct URLs.
 
