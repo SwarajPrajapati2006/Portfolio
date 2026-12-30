@@ -1,5 +1,17 @@
 import React from 'react';
+import { ArrowUpRight, Send } from 'lucide-react';
+import { m, useReducedMotion } from 'framer-motion';
+import '../styles/contact.css';
+
+const socials = [
+    ['GitHub', 'https://github.com/SwarajPrajapati2006'],
+    ['LinkedIn', 'https://www.linkedin.com/in/swaraj-prajapati-435410369/'],
+    ['YouTube', 'https://www.youtube.com/@77Ff77'],
+    ['LeetCode', 'https://leetcode.com/SwarajPrajapati2006'],
+];
+
 export default function Contact() {
+    const reduced = useReducedMotion();
     const [status, setStatus] = React.useState('');
     const [showPopup, setShowPopup] = React.useState(false);
 
@@ -34,27 +46,33 @@ export default function Contact() {
             setStatus('Connection error. Please try again.');
         }
     };
-return <section className="chapter" id="contact">
-        <h2>Get in <i>T</i>ouch</h2>
+    return <section className="chapter" id="contact" aria-labelledby="contact-heading">
         <div className="contact-grid">
-            <div>
-                <p className="label">Ahmedabad, Gujarat</p>
-                <a className="address" href="mailto:swaraj.prajapati.cg@gmail.com">swaraj.prajapati.cg@gmail.com</a>
+            <div className="contact-intro">
+                <p className="label">Contact me</p>
+                <h2 id="contact-heading">Let’s <i>talk.</i></h2>
+                <p className="contact-note">Have a project in mind? Tell me what you’re building and how I can help.</p>
+                <a className="address" href="mailto:swaraj.prajapati.cg@gmail.com">swaraj.prajapati.cg@gmail.com <ArrowUpRight aria-hidden="true" /></a>
                 <div className="resources">
-                    <a href="https://github.com/SwarajPrajapati2006">GitHub ↗</a>
-                    <a href="https://www.linkedin.com/in/swaraj-prajapati-435410369/">LinkedIn ↗</a>
-                    <a href="https://www.youtube.com/@77Ff77">YouTube ↗</a>
-                    <a href="https://leetcode.com/SwarajPrajapati2006">LeetCode ↗</a>
+                    {socials.map(([name, href]) => <a key={name} href={href}>{name} ↗</a>)}
                 </div>
             </div>
-            <form method="post" onSubmit={handleSubmit}>
+            <m.form method="post" onSubmit={handleSubmit}
+                initial={reduced ? false : { opacity: 0, y: 45, rotate: 4 }}
+                whileInView={{ opacity: 1, y: 0, rotate: 0 }}
+                viewport={{ once: true, amount: .12 }}
+                transition={{ duration: reduced ? 0 : .85, ease: [.2,.75,.2,1] }}>
+                <div className="postmark">
+                    <div>To <i>Swaraj Prajapati</i><small>Ahmedabad, Gujarat</small></div>
+                    <span aria-hidden="true">SP</span>
+                </div>
                 <input type="text" name="_gotcha" hidden tabIndex={-1} autoComplete="off"/>
-                <label>Name<input name="name" maxLength={100} required autoComplete="name" /></label>
-                <label>Email<input type="email" name="email" maxLength={254} required autoComplete="email" /></label>
-                <label>Message<textarea name="message" rows="3" maxLength={5000} required /></label>
-                <button className="action" disabled={status==='Sending...'}>Send message ↗</button>
+                <label>Name<input name="name" placeholder="Your name" maxLength={100} required autoComplete="name" /></label>
+                <label>Email<input type="email" name="email" placeholder="you@example.com" maxLength={254} required autoComplete="email" /></label>
+                <label>Message<textarea name="message" placeholder="Tell me about your idea…" rows="3" maxLength={5000} required /></label>
+                <button disabled={status==='Sending...'}>{status==='Sending...' ? 'Sending…' : 'Send message'} <Send size={17} aria-hidden="true" /></button>
                 <p role="status">{status || (showPopup && 'Message sent. Thank you!')}</p>
-            </form>
+            </m.form>
         </div>
     </section>;
 }

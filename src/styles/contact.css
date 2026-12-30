@@ -1,0 +1,47 @@
+#contact { background:var(--paper); overflow:clip }
+.contact-grid {
+    width:min(86%,1600px); margin:auto; display:grid;
+    grid-template-columns:46% 47%; align-items:center; gap:7%;
+}
+.contact-intro .label { font:12px monospace; letter-spacing:.1em }
+#contact h2 { font-size:min(10.6vw,196px); text-align:left; margin:0 0 .2em; line-height:1 }
+.contact-note { max-width:34ch; font:clamp(17px,1.45vw,26px)/1.5 Arial; color:var(--soft) }
+#contact .address { display:inline-flex; align-items:center; gap:.35em; margin:1.6em 0 1em; font-size:min(2.65vw,48px) }
+.address svg { width:.75em }
+#contact .resources { font:clamp(11px,.9vw,16px) monospace; gap:1.45em }
+#contact form {
+    --pen:#183632; background:#f9ecd2; color:var(--pen); padding:clamp(26px,3.4vw,68px);
+    border-radius:5px; box-shadow:0 18px 50px #0002,0 5px 0 #cdbfa2;
+    font:600 clamp(11px,.85vw,16px)/1.4 monospace; letter-spacing:.08em;
+}
+.postmark { display:flex; justify-content:space-between; align-items:center; margin-bottom:2em }
+.postmark i { display:inline-block; font:italic clamp(27px,2.7vw,54px)/1.25 var(--serif); text-transform:none; letter-spacing:-.025em }
+.postmark small { display:block; margin-top:.45em }
+.postmark span {
+    position:relative; display:grid; place-items:center; width:1.75em; aspect-ratio:.87;
+    transform:rotate(8deg); font:italic clamp(32px,3vw,60px) var(--serif);
+    letter-spacing:-.06em; background:var(--pen); color:#f9ecd2;
+    outline:1px solid; outline-offset:-6px;
+    mask:linear-gradient(black 0 0) center/calc(100% - 6px) calc(100% - 6px) no-repeat,
+        radial-gradient(circle,black 3.6px,transparent 4px) 0 0/8px 8px;
+}
+#contact label { margin-bottom:1.7em }
+#contact :is(input,textarea) { border-color:#18363255; padding:9px 0; transition:border-color .25s }
+#contact :is(input,textarea)::placeholder { color:#58645b }
+#contact :is(input,textarea):focus { outline:none; border-color:var(--pen); box-shadow:0 1px var(--pen) }
+#contact input[hidden] { display:none }
+#contact button {
+    display:flex; align-items:center; justify-content:center; gap:1.4em;
+    padding:1.35em 2em; border-radius:99px; color:#f9ecd2; background:var(--pen); letter-spacing:inherit;
+}
+#contact button svg { transition:transform .35s }
+#contact button:hover svg { transform:translate(4px,-4px) }
+#contact [role=status]:not(:empty) { margin-top:1em; text-transform:none; font:15px/1.5 Arial }
+@media(max-width:850px) {
+    .contact-grid { width:min(88%,550px); grid-template-columns:100%; gap:44px }
+    #contact h2 { font-size:min(23vw,140px) }
+    #contact .address { font-size:min(6.7vw,40px) }
+    #contact .resources { gap:1em; justify-content:space-between }
+    #contact form { padding:clamp(20px,6vw,42px) }
+    #contact button { width:100% }
+}

@@ -1,15 +1,13 @@
 import React, { useState } from 'react';
 import { useReducedMotion } from 'framer-motion';
-import { ArrowDown, ArrowUp, Pause, Play, Plus, X } from 'lucide-react';
+import { ArrowDown, ArrowUp, Plus, X } from 'lucide-react';
 import { defaultShowcase, showcaseLimit, showcaseProjects } from '../showcase';
 import { ProjectArt } from './FeaturedWork';
 import { mediaUrl } from '../portfolio';
 
 export default function ShowcasePanel({ projects, version, draft, change, publish, busy, goToProjects }) {
     const [active, setActive] = useState(0);
-    const [stopped, setStopped] = useState(false);
-    const reduced = useReducedMotion();
-    const paused = stopped || reduced;
+    const paused = useReducedMotion();
 
     if (draft && draft.version !== version) return <>
         <p role="alert">Projects changed while you were editing. Load the latest selection before publishing.</p>
@@ -79,9 +77,6 @@ export default function ShowcasePanel({ projects, version, draft, change, publis
             <div className={'showcase-preview' + (paused ? ' paused' : '')}>
                 <div>
                     <small>Preview · {index + 1} / {slides.length}</small>
-                    {!reduced && <button aria-label={stopped ? 'Play preview' : 'Pause preview'} onClick={() => setStopped(!stopped)}>
-                        {stopped ? <Play size={15}/> : <Pause size={15}/>}
-                    </button>}
                 </div>
                 <ProjectArt item={item} paused={paused}/>
                 <h3 aria-live="polite">{item.title}</h3>

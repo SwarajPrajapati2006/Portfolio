@@ -1,13 +1,13 @@
 import React, { useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useReducedMotion } from 'framer-motion';
-import { ArrowLeft, ArrowRight, ArrowUpRight, Pause, Play } from 'lucide-react';
+import { ArrowLeft, ArrowRight, ArrowUpRight } from 'lucide-react';
 import { mediaUrl, usePortfolio } from '../portfolio';
 import { ProjectViewer } from './Projects';
 import { categories, httpsLink } from './work';
 import { showcaseProjects } from '../showcase';
-import Orbit from './Orbit';
 import LaptopDeck from './LaptopDeck';
+import LightDust from './LightDust';
 import '../styles/featured.css';
 import '../styles/devices.css';
 
@@ -15,7 +15,6 @@ const number = n => String(n).padStart(2, '0');
 
 export default function FeaturedWork() {
     const reduced = useReducedMotion();
-    const [stopped, setStopped] = useState(false);
     const { projects } = usePortfolio();
     const [current, setCurrent] = useState(0);
     const [selected, setSelected] = useState(null);
@@ -26,7 +25,7 @@ export default function FeaturedWork() {
     const index = current % count;
     const item = items[index];
     const step = by => setCurrent(i => (i + by + count) % count);
-    const paused = reduced || stopped || !!selected;
+    const paused = reduced || !!selected;
 
     function swipe(event) {
         const start = touch.current;
@@ -66,10 +65,6 @@ export default function FeaturedWork() {
                     <button aria-label="Next project" onClick={() => step(1)}><ArrowRight /></button>
                     <small>{number(index + 1)} <span>/ {number(count)}</span></small>
                 </div>}
-                {!reduced && <button className="motion-button" onClick={() => setStopped(value => !value)}
-                    aria-label={stopped ? 'Play animation' : 'Pause animation'}>
-                    {stopped ? <Play size={14} /> : <Pause size={14} />}
-                </button>}
             </div>
         </section>
         {selected && <ProjectViewer item={selected} close={() => setSelected(null)} />}
@@ -88,7 +83,8 @@ export function ProjectArt({ item, paused, open }) {
         el.style.setProperty('--shine', x * 48 + '%');
     }
     return <div className="feature-art">
-        <Orbit paused={paused} project={item.id} />
+        <div className="studio" aria-hidden="true" />
+        <LightDust paused={paused} />
         <Stage className="laptop-stage" aria-label={open ? 'Open ' + item.title : undefined} onClick={open}
             onPointerMove={tilt} onPointerLeave={e => {
                 e.currentTarget.style.removeProperty('--yaw');
@@ -127,10 +123,15 @@ function Device({ item }) {
             {shape === 'phone' && <span className="camera-island" />}
             {shape === 'failed' && item.title}
         </span>
+        {shape === 'laptop' && <>
+            <span className="glint lid-glint" />
+            <span className="glint rim-glint" />
+        </>}
         {shape === 'laptop' && <span className="keyboard">
             <LaptopDeck />
+            <img className="screen-bounce" src={mediaUrl(item.image, 'preview')} alt="" />
             <span className="hinge" />
-            <span className="deck-front" />
+            <span className="deck-front"><span className="glint deck-glint" /></span>
             <span className="deck-side" />
         </span>}
     </span>;

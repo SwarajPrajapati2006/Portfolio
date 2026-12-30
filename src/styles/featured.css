@@ -11,7 +11,6 @@
     color: var(--white);
     font-size: clamp(14px, 1.05vw, 21px);
 }
-.orbit { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; z-index:1 }
 .kicker, .featured small {
     display:flex; align-items:center; gap:1em; text-transform:uppercase;
     font:500 clamp(10px,.76vw,16px)/1.5 Arial,sans-serif; letter-spacing:.16em;
@@ -33,12 +32,11 @@
 .pill:hover { opacity:1; background:var(--gold) }
 .text-link { padding:.5em 0; border-bottom:1px solid #fff6 }
 .feature-base, .feature-top { justify-content:space-between; position:relative }
-.motion-button, .featured .controls button {
+.featured .controls button {
     width:clamp(39px,3.1vw,62px); height:auto; aspect-ratio:1; display:grid; place-items:center;
     border-radius:50%; border:1px solid #ffffff4f;
 }
-.motion-button { margin-left:auto }
-.motion-button:hover, .featured .controls button:hover { background:var(--gold); color:black; opacity:1 }
+.featured .controls button:hover { background:var(--gold); color:black; opacity:1 }
 .featured .controls svg { width:1.15em; height:1.15em }
 
 /* Selected work */
@@ -59,7 +57,27 @@
 .feature-base small { margin-left:1.2em; font-variant-numeric:tabular-nums }
 .feature-base small span { color:#bcb9b2 }
 .feature-art { container-type:inline-size; position:relative; width:100%; aspect-ratio:1.44 }
-.feature-art .orbit { inset:-35% -20%; width:140%; height:170%; z-index:0; mask-image:linear-gradient(90deg, transparent 8%, black 23%) }
+
+/* Softboxes on either side of the device and a pool of light below it. */
+.studio {
+    position:absolute; inset:-40% -24% -25%; pointer-events:none;
+    background:
+        radial-gradient(ellipse 34% 41% at 74% 43%,#ffdaa35e,transparent),
+        radial-gradient(ellipse 34% 40% at 34% 42%,#77d7df54,transparent),
+        radial-gradient(ellipse 42% 12% at 49% 82%,#94b7b845,transparent);
+}
+.studio:after {
+    content:''; position:absolute; left:16%; top:79%; width:63%; height:10%;
+    background:radial-gradient(ellipse,#000d 0%,#0009 36%,transparent 70%);
+    transform:rotate(5deg); filter:blur(.8cqw);
+}
+.feature-art:has(.phone) .studio:after { left:34%; width:32%; top:79% }
+.light-dust {
+    position:absolute; inset:-24% -14%; width:128%; height:148%;
+    pointer-events:none; mix-blend-mode:screen;
+    mask-image:linear-gradient(90deg,transparent,black 14% 87%,transparent);
+}
+
 @media(max-width:740px), (max-aspect-ratio:1/1) {
     .featured { grid-template-columns:100%; grid-template-rows:auto auto 1fr auto; gap:20px }
     .feature-art { grid-row:2; width:min(96%,55svh); justify-self:center; margin:10px 0 18px }

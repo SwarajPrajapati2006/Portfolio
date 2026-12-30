@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useInView, useReducedMotion } from 'framer-motion';
-import { ArrowLeft, ArrowRight, Pause, Play } from 'lucide-react';
+import { ArrowLeft, ArrowRight } from 'lucide-react';
 import { categories, projectLinks, httpsLink, youtubeEmbed } from './work';
 import { usePortfolio, mediaUrl } from '../portfolio';
 import Viewer from './Viewer';
@@ -68,7 +68,7 @@ function Reel({ items, reverse, playing, select }) {
 
 export default function Projects() {
     const reduced = useReducedMotion();
-    const [running, setRunning] = useState(!reduced);
+    const [running, setRunning] = useState(true);
     const [filter, setFilter] = useState('all');
     const [selected, setSelected] = useState(null);
     const rows = useRef(null);
@@ -97,34 +97,30 @@ export default function Projects() {
             )}</div>
             {shown.length > 1 && <div className="controls">
                 <button aria-label="Previous projects" onClick={() => step(-1)}><ArrowLeft /></button>
-                {groups[0].length >= 4 && <button aria-label={running ? 'Pause projects' : 'Play projects'}
-                    onClick={() => setRunning(!running)}>{running ? <Pause /> : <Play />}</button>}
                 <button aria-label="Next projects" onClick={() => step(1)}><ArrowRight /></button>
             </div>}
         </div>
         {!shown.length && <p className="empty-list">No projects in this category yet.</p>}
         <div ref={rows} onTouchStart={() => setRunning(false)} onWheel={e => e.deltaX && setRunning(false)}>
             {groups.filter(items => items.length).map((items,i) => <Reel key={filter+i} items={items} reverse={i===1}
-                playing={running && !item} select={project => setSelected(project.id)} />)}
+                playing={running && !reduced && !item} select={project => setSelected(project.id)} />)}
         </div>
         {item && <ProjectViewer item={item} close={() => setSelected(null)} />}
     </section>;
 }
 
 export function ProjectViewer({ item, close }) {
-    const [video, setVideo] = useState(false);
     const demo = youtubeEmbed(item.ytLink);
     return <Viewer title={item.title} close={close}>
-        {video && demo ? <iframe src={demo} title={item.title} allowFullScreen
-            sandbox="allow-scripts allow-same-origin allow-presentation"
-            referrerPolicy="strict-origin-when-cross-origin"/> : <img src={mediaUrl(item.image)} alt={item.title}/>}
+        <img src={mediaUrl(item.image)} alt={item.title}/>
         <h3>{item.title}</h3>
         <small>{item.tags.join(' / ')}</small>
         <p>{item.desc}</p>
         <div className="resources">
             {Object.entries(projectLinks).map(([key,label]) => httpsLink(item[key]) &&
                 <a key={key} href={httpsLink(item[key])} target="_blank" rel="noreferrer">{label} ↗</a>)}
-            {demo && <button onClick={() => setVideo(!video)}>{video ? 'Screenshot' : 'Play demo'}</button>}
+            {demo && <a href={'https://www.youtube.com/watch?v=' + demo.split('/').pop()}
+                target="_blank" rel="noreferrer">YouTube demo ↗</a>}
         </div>
     </Viewer>;
 }

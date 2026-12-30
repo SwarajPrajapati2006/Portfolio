@@ -77,7 +77,6 @@
     padding:16px 24px 24px; border-radius:14px; border:1px solid var(--rule);
 }
 .showcase-preview > div:first-child { position:relative; z-index:1; display:flex; justify-content:space-between; align-items:center }
-.showcase-preview button { width:42px; border:1px solid var(--rule); border-radius:50% }
 .showcase-preview .feature-art { width:88%; margin:6% auto 8% }
 .showcase-preview .laptop-stage { perspective:900px }
 .showcase-preview h3 { position:relative; font-size:clamp(28px,3vw,44px); text-align:center; overflow-wrap:anywhere }
